@@ -160,6 +160,27 @@
 .b-tz-banner__cta{justify-self:end}
 @media (min-width:1024px){.b-tz-banner{grid-template-columns:minmax(0,1fr) auto;gap:24px}}
 
+/* ── Баннер согласия на обработку персональных данных ─────────────────── */
+.pd-consent{position:fixed;left:0;right:0;bottom:0;z-index:55;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(14,0,40,.97);color:#fff;box-shadow:0 -10px 30px rgba(14,0,40,.25);animation:pd-consent-in .35s ease}
+.pd-consent[hidden]{display:none}
+.pd-consent__inner{max-width:var(--container);margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
+.pd-consent__text{margin:0;max-width:78ch;font-size:var(--fs-small);line-height:1.55;color:rgba(255,255,255,.86)}
+.pd-consent__text a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.pd-consent__text a:hover{color:var(--gold-soft)}
+.pd-consent__accept{flex:0 0 auto;min-height:44px;padding:10px 28px;border:0;border-radius:var(--radius-sm);background:var(--gold);color:var(--navy);font:inherit;font-weight:700;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.pd-consent__accept:hover{background:var(--gold-soft);transform:translateY(-1px)}
+.pd-consent__accept:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@keyframes pd-consent-in{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:600px){
+  .pd-consent__inner{flex-direction:column;align-items:stretch}
+  .pd-consent__accept{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .pd-consent{animation:none}
+  .pd-consent__accept{transition:none}
+  .pd-consent__accept:hover{transform:none}
+}
+
 /* ── Мобильные отступы <768px (CR п. 20) ──────────────────────────────── */
 @media (max-width:767.98px){
   :root{ --pad-hero-m:24px; --pad-side-m:16px; }

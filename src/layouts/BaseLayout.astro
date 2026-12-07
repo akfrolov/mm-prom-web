@@ -26,27 +26,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
 const robots = !isProd || noindex ? 'noindex, follow' : 'index, follow';
 const ogImageRaw = ogImageProp ? new URL(ogImageProp, site).href : new URL('/mmprom-logo.png', site).href;
 const ogImage = ogImageRaw.replace(/\.(webp|avif)$/i, '.jpg');
-const metrika = `<script>
-(function(){
-  var started = false;
-  function init() {
-    if (started) return;
-    started = true;
-    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-    m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-    (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-    ym(109764749, "init", { clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true });
-  }
-  var events = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"];
-  function onIntent() {
-    events.forEach(function (e) { window.removeEventListener(e, onIntent); });
-    init();
-  }
-  events.forEach(function (e) { window.addEventListener(e, onIntent, { once: true, passive: true }); });
-  setTimeout(init, 15000);
-})();
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/109764749" style="position:absolute; left:-9999px;" alt="" /></div></noscript>`;
+const metrikaId = isProd ? 109764749 : 0;
 ---
 <!doctype html>
 <html lang="ru">
@@ -99,7 +79,6 @@ const metrika = `<script>
     <slot name="head" />
     <style is:inline set:html={heroCss}></style>
     <style is:inline set:html={mobileCss}></style>
-    {isProd && <Fragment set:html={metrika} />}
   </head>
   <body>
     <header class="site-header">
@@ -365,6 +344,15 @@ const metrika = `<script>
     </div>
 
     <slot />
+
+    <!-- ═══ Баннер согласия на обработку персональных данных ═══ -->
+    <aside class="pd-consent" id="pd-consent" role="region" aria-label="Согласие на обработку персональных данных" hidden>
+      <div class="pd-consent__inner">
+        <p class="pd-consent__text">Мы используем cookie и обрабатываем персональные данные посетителей (в том числе для веб-аналитики), чтобы сайт работал корректно и становился удобнее. Нажимая «Принять», вы соглашаетесь с <a href="/privacy/">политикой обработки персональных данных</a>.</p>
+        <button class="pd-consent__accept" type="button" data-pd-consent-accept>Принять</button>
+      </div>
+    </aside>
+
     <footer class="site-footer">
       <div class="site-footer__particles" aria-hidden="true">
         <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -413,6 +401,43 @@ const metrika = `<script>
       </div>
     </footer>
     <slot name="tail" />
+    <script is:inline define:vars={{ metrikaId }}>
+    (function(){
+      'use strict';
+      var KEY = 'mmprom_pd_consent';
+      var loaded = false;
+
+      function consentGranted(){
+        try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+      }
+
+      function loadMetrika(){
+        if (loaded || !metrikaId) return;
+        loaded = true;
+        (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+        (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+        ym(metrikaId, "init", { clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true });
+      }
+
+      var banner = document.getElementById('pd-consent');
+      var button = banner ? banner.querySelector('[data-pd-consent-accept]') : null;
+
+      function accept(){
+        try { localStorage.setItem(KEY, '1'); } catch (e) {}
+        if (banner) banner.hidden = true;
+        loadMetrika();
+      }
+
+      if (consentGranted()) {
+        if (banner) banner.hidden = true;
+        loadMetrika();
+      } else if (banner) {
+        banner.hidden = false;
+        if (button) button.addEventListener('click', accept);
+      }
+    })();
+    </script>
     <script is:inline defer src="/assets/b24-lazy.js?v=1"></script>
     <script is:inline defer src="/assets/menu.js?v=2"></script>
     {isProd && <script is:inline async src="https://widgets.mango-office.ru/site/39811"></script>}
