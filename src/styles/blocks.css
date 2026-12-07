@@ -181,6 +181,42 @@
   .pd-consent__accept:hover{transform:none}
 }
 
+/* ── Плавающий модуль обратной связи (Телеграм + MAX) ─────────────────── */
+.mm-feedback{position:fixed;right:28px;bottom:110px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:12px;font-family:var(--font)}
+.mm-feedback__panel{display:flex;flex-direction:column;align-items:flex-end;gap:10px;visibility:hidden;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .22s ease,transform .22s var(--ease-out),visibility .22s ease}
+.mm-feedback.is-open .mm-feedback__panel{visibility:visible;opacity:1;transform:none;pointer-events:auto}
+.mm-feedback__item{display:flex;align-items:center;gap:10px;padding:5px 5px 5px 18px;border-radius:999px;background:#fff;color:var(--navy);font-size:14px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 8px 24px rgba(14,0,40,.18);opacity:0;transform:translateY(6px);transition:opacity .2s ease,transform .2s var(--ease-out),box-shadow .18s ease}
+.mm-feedback.is-open .mm-feedback__item{opacity:1;transform:none}
+.mm-feedback.is-open .mm-feedback__item:nth-child(1){transition-delay:.05s}
+.mm-feedback.is-open .mm-feedback__item:nth-child(2){transition-delay:.11s}
+.mm-feedback__item:hover{box-shadow:0 12px 30px rgba(14,0,40,.26)}
+.mm-feedback__item:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.mm-feedback__icon{display:grid;place-items:center;flex:0 0 auto;width:44px;height:44px;border-radius:50%}
+.mm-feedback__icon--tg{background:#229ED9}
+.mm-feedback__icon--max{background:var(--purple-soft)}
+.mm-feedback__label{white-space:nowrap}
+.mm-feedback__toggle{position:relative;display:grid;place-items:center;width:60px;height:60px;border:0;border-radius:50%;background:var(--purple);color:#fff;cursor:pointer;box-shadow:0 12px 30px rgba(14,0,40,.28);transition:background .18s ease,transform .18s ease}
+.mm-feedback__toggle:hover{background:var(--purple-dark);transform:translateY(-2px)}
+.mm-feedback__toggle:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.mm-feedback__toggle svg{position:absolute;transition:opacity .18s ease,transform .18s ease}
+.mm-feedback__toggle-close{opacity:0;transform:rotate(-90deg) scale(.6)}
+.mm-feedback.is-open .mm-feedback__toggle-chat{opacity:0;transform:rotate(90deg) scale(.6)}
+.mm-feedback.is-open .mm-feedback__toggle-close{opacity:1;transform:none}
+.mm-feedback__toggle::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--gold);opacity:0;animation:mm-feedback-pulse 2.8s ease-out infinite;pointer-events:none}
+.mm-feedback.is-open .mm-feedback__toggle::after{animation:none}
+@keyframes mm-feedback-pulse{0%{transform:scale(1);opacity:.65}70%,100%{transform:scale(1.45);opacity:0}}
+@media (max-width:767.98px){
+  .mm-feedback{right:16px;bottom:calc(92px + env(safe-area-inset-bottom));gap:10px}
+  .mm-feedback__toggle{width:54px;height:54px}
+  .mm-feedback__item{padding-left:14px;font-size:13px}
+  .mm-feedback__icon{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mm-feedback__panel,.mm-feedback__item,.mm-feedback__toggle,.mm-feedback__toggle svg{transition:none}
+  .mm-feedback__toggle::after{animation:none}
+  .mm-feedback__toggle:hover{transform:none}
+}
+
 /* ── Мобильные отступы <768px (CR п. 20) ──────────────────────────────── */
 @media (max-width:767.98px){
   :root{ --pad-hero-m:24px; --pad-side-m:16px; }
