@@ -349,14 +349,14 @@ const consentVersion = '2026-12-08';
     <!-- ═══ Баннер согласия на обработку персональных данных ═══ -->
     <aside class="pd-consent" id="pd-consent" role="region" aria-label="Согласие на обработку персональных данных" hidden>
       <div class="pd-consent__inner">
-        <p class="pd-consent__text">Мы включаем аналитику «Яндекс.Метрики», чтобы улучшать сайт. Отказ не мешает пользоваться сайтом. <button class="pd-consent__more" type="button" aria-expanded="false" aria-controls="pd-consent-details" data-pd-consent-more>Подробнее</button></p>
+        <div class="pd-consent__body">
+          <p class="pd-consent__text">Мы используем «Яндекс.Метрику», чтобы понять, какие страницы полезны посетителям, и улучшить сайт. Сервис собирает сведения о посещённых страницах и действиях на сайте. Нажимая «Принять», вы даёте согласие на эту обработку.</p>
+          <p class="pd-consent__links"><a href="/consent/">Согласие на обработку персональных данных</a><a href="/privacy/">Политика обработки персональных данных</a></p>
+        </div>
         <div class="pd-consent__actions">
           <button class="pd-consent__btn pd-consent__btn--accept" type="button" data-pd-consent-accept>Принять</button>
           <button class="pd-consent__btn pd-consent__btn--reject" type="button" data-pd-consent-reject>Отклонить</button>
         </div>
-      </div>
-      <div class="pd-consent__details" id="pd-consent-details" role="region" aria-label="Подробности об аналитике" hidden>
-        <p>«Яндекс.Метрика» запоминает вас на этом устройстве и передаёт Яндексу сведения о просмотренных страницах и действиях на сайте. Подробнее — в <a href="/consent/">Согласии на обработку персональных данных</a> и <a href="/privacy/">Политике обработки персональных данных</a>.</p>
       </div>
     </aside>
 
@@ -489,16 +489,6 @@ const consentVersion = '2026-12-08';
       }
 
       var banner = document.getElementById('pd-consent');
-
-      var moreBtn = banner ? banner.querySelector('[data-pd-consent-more]') : null;
-      var details = document.getElementById('pd-consent-details');
-      if (moreBtn && details) {
-        moreBtn.addEventListener('click', function(){
-          var open = details.hidden;
-          details.hidden = !open;
-          moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-      }
 
       function hideBanner(){ if (banner) banner.hidden = true; }
 
