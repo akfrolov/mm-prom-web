@@ -306,7 +306,10 @@ p{margin:0 0 1em}
 .site-footer__social .material-symbols-outlined{font-size:22px}
 .site-footer__bottom{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:44px;padding-top:22px;border-top:1px solid var(--border);color:var(--text-muted);font-size:var(--fs-small)}
 .site-footer__bottom p{margin:0}
-.site-footer__link--disabled{display:inline-flex;align-items:center;min-height:44px;color:var(--text-muted);cursor:default}
+.site-footer__links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.site-footer__link{display:inline-flex;align-items:center;min-height:44px;color:var(--text-muted);text-decoration:none}
+.site-footer__link:hover{color:var(--purple);text-decoration:underline;text-underline-offset:3px}
+.site-footer__link:focus-visible{outline:2px solid var(--purple);outline-offset:2px;border-radius:6px}
 @media (min-width:768px){.site-footer__inner{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:1024px){.site-footer__inner{grid-template-columns:1.4fr 1fr 1fr 1.2fr}}
 

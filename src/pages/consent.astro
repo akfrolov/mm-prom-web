@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Согласие на обработку персональных данных — ГК «ММ ПРОМ»"
+  description="Согласие на обработку персональных данных при использовании аналитики сайта: цель, состав данных, срок действия, порядок отзыва и отказа."
+>
+  <Fragment slot="head">
+    <style is:inline>
+      .privacy-page{padding:clamp(32px,5vw,64px) 0 80px;background:var(--surface,#f7f6fa)}
+      .privacy-page__inner{max-width:880px;margin:0 auto;padding:0 20px}
+      .privacy-page h1{font-size:clamp(26px,3.4vw,40px);line-height:1.2;color:var(--navy);margin:0 0 24px}
+      .privacy-page h2{font-size:clamp(19px,2.2vw,24px);line-height:1.3;color:var(--navy);margin:32px 0 12px}
+      .privacy-page p{margin:0 0 14px;color:var(--text);line-height:1.7;font-size:16px}
+      .privacy-page a{color:var(--purple);text-decoration:underline}
+      .privacy-page br{content:"";display:block;margin-top:6px}
+      .consent-edition{margin:-8px 0 24px;color:var(--text-muted);font-size:15px}
+      .consent-download{display:inline-flex;align-items:center;gap:10px;margin:0 0 8px}
+      .consent-page a.consent-download{text-decoration:none}
+      .consent-download__meta{font-weight:500;font-size:14px;opacity:.8}
+      .pd-withdraw{margin:36px 0 0;padding:24px 0 0;border-top:1px solid var(--border)}
+      .pd-withdraw__btn{min-height:44px}
+      .pd-withdraw__status{margin:14px 0 0;color:var(--navy);font-weight:600}
+    </style>
+  </Fragment>
+  <section class="privacy-page consent-page">
+    <div class="privacy-page__inner">
+      <h1>Согласие на обработку персональных данных</h1>
+      <p class="consent-edition">Редакция от 08.12.2026.</p>
+      <p><a class="btn btn--outline consent-download" href="/docs/pd-consent.pdf?v=2026-12-08" download>Скачать PDF<span class="consent-download__meta">PDF, 61 КБ</span></a></p>
+
+      <h2>1. Оператор</h2>
+      <p>Общество с ограниченной ответственностью «ЗВЕЗДА» (далее — Оператор), адрес для связи: Санкт-Петербург, ул. Савушкина, 125 к.6; электронная почта: <a href="mailto:info@mm-prom.ru">info@mm-prom.ru</a>.</p>
+
+      <h2>2. Субъект персональных данных</h2>
+      <p>Посетитель сайта <a href="https://mm-prom.ru/">mm-prom.ru</a> (далее — Субъект).</p>
+
+      <h2>3. Цель обработки</h2>
+      <p>Анализ посещаемости и поведения посетителей сервисом «Яндекс.Метрика», улучшение сайта.</p>
+
+      <h2>4. Перечень персональных данных</h2>
+      <p>Идентификаторы cookie сервиса «Яндекс.Метрика» (<code>_ym_uid</code>, <code>_ym_d</code>), IP-адрес, сведения о браузере и устройстве, язык, разрешение экрана, дата и время посещения, адреса посещённых страниц, источники перехода, действия на странице (клики, прокрутка, запись сессии сервисом «Вебвизор»), регион, определяемый по IP-адресу.</p>
+
+      <h2>5. Действия с персональными данными</h2>
+      <p>Сбор, запись, систематизация, накопление, хранение, уточнение (обновление, изменение), извлечение, использование, передача лицу, обрабатывающему данные по поручению Оператора (сервис «Яндекс.Метрика»), блокирование, удаление, уничтожение. Обработка ведётся с применением средств автоматизации и без них.</p>
+
+      <h2>6. Правовое основание</h2>
+      <p>Пункт 1 части 1 статьи 6 Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных» — согласие Субъекта.</p>
+
+      <h2>7. Срок</h2>
+      <p>Согласие действует 6 месяцев с момента выбора. После истечения срока сайт запросит согласие повторно.</p>
+
+      <h2>8. Отзыв согласия</h2>
+      <p>Субъект может отозвать согласие в любой момент: кнопкой «Отозвать согласие» на страницах «Согласие на обработку персональных данных» (<a href="/consent/">/consent/</a>) и «Политика в отношении обработки персональных данных» (<a href="/privacy/">/privacy/</a>) или письмом на <a href="mailto:info@mm-prom.ru">info@mm-prom.ru</a> с пометкой «Отзыв согласия на обработку персональных данных». После отзыва Оператор прекращает обработку и уничтожает персональные данные в срок не более 30 дней (часть 5 статьи 21 Федерального закона № 152-ФЗ).</p>
+
+      <h2>9. Отказ</h2>
+      <p>При отказе сайт работает полностью, сервис «Яндекс.Метрика» не загружается.</p>
+
+      <h2>10. Подтверждение</h2>
+      <p>Нажатие кнопки «Принять» означает согласие с настоящим текстом целиком. Выбор хранится в браузере Субъекта с указанием даты и редакции текста.</p>
+
+      <div class="pd-withdraw">
+        <button type="button" class="btn btn--outline pd-withdraw__btn" data-pd-consent-withdraw hidden>Отозвать согласие</button>
+        <p class="pd-withdraw__status" data-pd-consent-status role="status" tabindex="-1" hidden></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

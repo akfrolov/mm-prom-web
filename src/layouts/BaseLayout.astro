@@ -27,6 +27,7 @@ const robots = !isProd || noindex ? 'noindex, follow' : 'index, follow';
 const ogImageRaw = ogImageProp ? new URL(ogImageProp, site).href : new URL('/mmprom-logo.png', site).href;
 const ogImage = ogImageRaw.replace(/\.(webp|avif)$/i, '.jpg');
 const metrikaId = isProd ? 109764749 : 0;
+const consentVersion = '2026-12-08';
 ---
 <!doctype html>
 <html lang="ru">
@@ -348,8 +349,11 @@ const metrikaId = isProd ? 109764749 : 0;
     <!-- ═══ Баннер согласия на обработку персональных данных ═══ -->
     <aside class="pd-consent" id="pd-consent" role="region" aria-label="Согласие на обработку персональных данных" hidden>
       <div class="pd-consent__inner">
-        <p class="pd-consent__text">Мы используем cookie и обрабатываем персональные данные посетителей (в том числе для веб-аналитики), чтобы сайт работал корректно и становился удобнее. Нажимая «Принять», вы соглашаетесь с <a href="/privacy/">политикой обработки персональных данных</a>.</p>
-        <button class="pd-consent__accept" type="button" data-pd-consent-accept>Принять</button>
+        <p class="pd-consent__text">Мы используем cookie и сервис «Яндекс.Метрика», чтобы понимать, какие страницы полезны посетителям, и улучшать сайт. Сервис сохраняет на вашем устройстве идентификатор и передаёт Яндексу сведения о посещённых страницах и действиях на сайте. Отказ не влияет на работу сайта. Условия — в <a href="/consent/">Согласии на обработку персональных данных</a> и <a href="/privacy/">Политике</a>.</p>
+        <div class="pd-consent__actions">
+          <button class="pd-consent__btn pd-consent__btn--accept" type="button" data-pd-consent-accept>Принять</button>
+          <button class="pd-consent__btn pd-consent__btn--reject" type="button" data-pd-consent-reject>Отклонить</button>
+        </div>
       </div>
     </aside>
 
@@ -401,7 +405,10 @@ const metrikaId = isProd ? 109764749 : 0;
       </div>
       <div class="container site-footer__bottom">
         <p>© 2011–2026 ГК «ММ ПРОМ»</p>
-        <span class="site-footer__link--disabled" aria-disabled="true" title="Документ готовится">Политика конфиденциальности</span>
+        <div class="site-footer__links">
+          <a class="site-footer__link" href="/privacy/">Политика обработки персональных данных</a>
+          <a class="site-footer__link" href="/consent/">Согласие на обработку персональных данных</a>
+        </div>
       </div>
     </footer>
 
@@ -424,14 +431,49 @@ const metrikaId = isProd ? 109764749 : 0;
     </div>
 
     <slot name="tail" />
-    <script is:inline define:vars={{ metrikaId }}>
+    <script is:inline define:vars={{ metrikaId, consentVersion }}>
     (function(){
       'use strict';
       var KEY = 'mmprom_pd_consent';
+      var WITHDRAWN_KEY = 'mmprom_pd_withdrawn';
+      var MONTHS = 6;
       var loaded = false;
 
-      function consentGranted(){
-        try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+      function readConsent(){
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (!raw) return null;
+          var data = JSON.parse(raw);
+          if (!data || data.v !== consentVersion) return null;
+          if (data.a !== 'accept' && data.a !== 'reject') return null;
+          var ts = new Date(data.ts);
+          if (isNaN(ts.getTime())) return null;
+          var expires = new Date(ts.getTime());
+          expires.setMonth(expires.getMonth() + MONTHS);
+          if (expires.getTime() <= Date.now()) return null;
+          return data;
+        } catch (e) { return null; }
+      }
+
+      function saveConsent(action){
+        try {
+          localStorage.setItem(KEY, JSON.stringify({ v: consentVersion, a: action, ts: new Date().toISOString() }));
+        } catch (e) {}
+      }
+
+      function expireCookie(name){
+        var past = 'Thu, 01 Jan 1970 00:00:00 GMT';
+        document.cookie = name + '=; expires=' + past + '; path=/';
+        document.cookie = name + '=; expires=' + past + '; path=/; domain=' + location.hostname;
+        document.cookie = name + '=; expires=' + past + '; path=/; domain=.' + location.hostname;
+      }
+
+      function deleteYmCookies(){
+        var cookies = document.cookie ? document.cookie.split(';') : [];
+        for (var i = 0; i < cookies.length; i++) {
+          var name = cookies[i].split('=')[0].replace(/^\s+|\s+$/g, '');
+          if (name.indexOf('_ym_') === 0) expireCookie(name);
+        }
       }
 
       function loadMetrika(){
@@ -444,20 +486,65 @@ const metrikaId = isProd ? 109764749 : 0;
       }
 
       var banner = document.getElementById('pd-consent');
-      var button = banner ? banner.querySelector('[data-pd-consent-accept]') : null;
+
+      function hideBanner(){ if (banner) banner.hidden = true; }
 
       function accept(){
-        try { localStorage.setItem(KEY, '1'); } catch (e) {}
-        if (banner) banner.hidden = true;
+        saveConsent('accept');
+        hideBanner();
         loadMetrika();
+        if (metrikaId && typeof window.ym === 'function') {
+          window.ym(metrikaId, 'reachGoal', 'pd_consent_accept', { version: consentVersion });
+        }
       }
 
-      if (consentGranted()) {
-        if (banner) banner.hidden = true;
+      function reject(){
+        saveConsent('reject');
+        deleteYmCookies();
+        hideBanner();
+      }
+
+      var consent = readConsent();
+
+      if (consent && consent.a === 'accept') {
+        hideBanner();
         loadMetrika();
-      } else if (banner) {
-        banner.hidden = false;
-        if (button) button.addEventListener('click', accept);
+      } else {
+        if (consent) hideBanner();
+        else if (banner) banner.hidden = false;
+        if (banner && !consent) {
+          var acceptBtn = banner.querySelector('[data-pd-consent-accept]');
+          var rejectBtn = banner.querySelector('[data-pd-consent-reject]');
+          if (acceptBtn) acceptBtn.addEventListener('click', accept);
+          if (rejectBtn) rejectBtn.addEventListener('click', reject);
+        }
+      }
+
+      var withdrawBtn = document.querySelector('[data-pd-consent-withdraw]');
+      if (withdrawBtn) {
+        if (consent && consent.a === 'accept') {
+          withdrawBtn.hidden = false;
+          withdrawBtn.addEventListener('click', function(){
+            saveConsent('reject');
+            deleteYmCookies();
+            try { sessionStorage.setItem(WITHDRAWN_KEY, '1'); } catch (e) {}
+            location.reload();
+          });
+        } else {
+          withdrawBtn.hidden = true;
+        }
+      }
+
+      var statusEl = document.querySelector('[data-pd-consent-status]');
+      if (statusEl) {
+        try {
+          if (sessionStorage.getItem(WITHDRAWN_KEY) === '1') {
+            sessionStorage.removeItem(WITHDRAWN_KEY);
+            statusEl.textContent = 'Согласие отозвано. Метрика отключена.';
+            statusEl.hidden = false;
+            statusEl.focus();
+          }
+        } catch (e) {}
       }
     })();
     </script>
