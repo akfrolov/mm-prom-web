@@ -627,7 +627,7 @@ const ribbonLand = ['land-volosovo', 'land-koltushi', 'land-tervolovo'].map((id)
           </div>
         </div>
         <div class="b-map">
-          <iframe src="https://yandex.ru/map-widget/v1/?ll=30.221877%2C59.989112&z=15&pt=30.221877,59.989112,pm2vvm" title="Карта: офис ГК «ММ ПРОМ»" loading="lazy" allowfullscreen></iframe>
+          <div class="mm-map-frame" data-mm-map-frame data-src="https://yandex.ru/map-widget/v1/?ll=30.221877%2C59.989112&z=15&pt=30.221877,59.989112,pm2vvm" data-title="Карта: офис ГК «ММ ПРОМ»"></div>
         </div>
       </div>
     </div>
@@ -828,5 +828,6 @@ const ribbonLand = ['land-volosovo', 'land-koltushi', 'land-tervolovo'].map((id)
 
     })();
     </script>
+    <script is:inline src="/assets/ymaps-lazy.js?v=2" defer></script>
   </Fragment>
 </BaseLayout>

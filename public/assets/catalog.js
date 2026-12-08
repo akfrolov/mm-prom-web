@@ -235,14 +235,15 @@ document.addEventListener('DOMContentLoaded', function () {
       btnMap.addEventListener('click', function(){ setView('map'); });
 
       // ── Карта ─────────────────────────────────────────────────────────
-      var map = null, om = null, mapReady = false, pending = null;
+      var map = null, om = null, mapReady = false, pending = null, requested = false;
       var PIN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 36 44"><path d="M18 1C9.2 1 2 8.1 2 16.9 2 28 18 43 18 43s16-15 16-26.1C34 8.1 26.8 1 18 1z" fill="#5A3994" stroke="#ffffff" stroke-width="2"/><circle cx="18" cy="17" r="6" fill="#EBB81E"/></svg>';
       var CLUSTER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="#5A3994" stroke="#ffffff" stroke-width="3"/></svg>';
       var PIN_ICON = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(PIN_SVG);
       var CLUSTER_ICON = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CLUSTER_SVG);
 
       function initMap(){
-        if (map || !window.mmEnsureYmaps) return;
+        if (map || requested || !window.mmEnsureYmaps) return;
+        requested = true;
         window.mmEnsureYmaps(function(){
           if (map) return;
           map = new ymaps.Map('cat-map-canvas', {
@@ -272,7 +273,7 @@ document.addEventListener('DOMContentLoaded', function () {
           map.geoObjects.add(om);
           mapReady = true;
           if (pending) { var p = pending; pending = null; updateMap(p); }
-        });
+        }, document.getElementById('cat-map-canvas'));
       }
 
       function updateMap(list){

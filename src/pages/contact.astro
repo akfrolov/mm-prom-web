@@ -521,7 +521,7 @@ import SiteButton from '../components/SiteButton.astro';
           </div>
         </div>
         <div class="office__map">
-          <iframe src="https://yandex.ru/map-widget/v1/?ll=30.221877%2C59.989112&z=16&pt=30.221877,59.989112,pm2vvm" title="Карта: офис ГК «ММ ПРОМ», ул. Савушкина, 125 к.6" loading="lazy" allowfullscreen></iframe>
+          <div class="mm-map-frame" data-mm-map-frame data-src="https://yandex.ru/map-widget/v1/?ll=30.221877%2C59.989112&z=16&pt=30.221877,59.989112,pm2vvm" data-title="Карта: офис ГК «ММ ПРОМ», ул. Савушкина, 125 к.6"></div>
         </div>
       </div>
     </div>
@@ -557,5 +557,6 @@ import SiteButton from '../components/SiteButton.astro';
     </script>
 
     <script is:inline src="/assets/site-anim.js?v=5" defer></script>
+    <script is:inline src="/assets/ymaps-lazy.js?v=2" defer></script>
   </Fragment>
 </BaseLayout>

@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var span = Math.max(Math.max.apply(null, lats) - Math.min.apply(null, lats),
                             Math.max.apply(null, lons) - Math.min.apply(null, lons));
         if (om.getBounds() && span <= 3) map.setBounds(om.getBounds(), { checkZoomRange: true, zoomMargin: 40 });
-      });
+      }, el);
     }
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { start(); io.disconnect(); } }); }, { rootMargin: '250px' });

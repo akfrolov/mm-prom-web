@@ -28,6 +28,8 @@ const ogImageRaw = ogImageProp ? new URL(ogImageProp, site).href : new URL('/mmp
 const ogImage = ogImageRaw.replace(/\.(webp|avif)$/i, '.jpg');
 const metrikaId = isProd ? 109764749 : 0;
 const consentVersion = '2026-12-08';
+const mangoSrc = isProd ? 'https://widgets.mango-office.ru/site/39811' : '';
+const mangoRequiresConsent = true;
 ---
 <!doctype html>
 <html lang="ru">
@@ -44,6 +46,30 @@ const consentVersion = '2026-12-08';
         img.dataset.fb = '1';
         img.src = img.src.replace(/\.(webp|avif)(?=\?|$)/, '.jpg');
       }, true);
+    </script>
+    <script is:inline define:vars={{ consentVersion }}>
+      window.MMPROM_PD_CONSENT = {
+        key: 'mmprom_pd_consent',
+        months: 12,
+        read: function () {
+          try {
+            var raw = localStorage.getItem(this.key);
+            if (!raw) return null;
+            var data = JSON.parse(raw);
+            if (!data || data.v !== consentVersion) return null;
+            if (data.a !== 'accept' && data.a !== 'reject') return null;
+            var ts = new Date(data.ts);
+            if (isNaN(ts.getTime())) return null;
+            var expires = new Date(ts.getTime());
+            expires.setMonth(expires.getMonth() + this.months);
+            return expires.getTime() > Date.now() ? data : null;
+          } catch (e) { return null; }
+        },
+        accepted: function () {
+          var data = this.read();
+          return !!(data && data.a === 'accept');
+        }
+      };
     </script>
     <title>{title}</title>
     <meta name="description" content={description}>
@@ -350,12 +376,13 @@ const consentVersion = '2026-12-08';
     <aside class="pd-consent" id="pd-consent" role="region" aria-label="Согласие на обработку персональных данных" hidden>
       <div class="pd-consent__inner">
         <div class="pd-consent__body">
-          <p class="pd-consent__text">Мы используем cookie и «Яндекс.Метрику», чтобы понять, какие страницы полезны посетителям, и сделать сайт удобнее. Нажимая «Принять», вы даёте согласие на обработку персональных данных на условиях, изложенных в тексте согласия.</p>
+          <p class="pd-consent__text">Мы используем cookie, «Яндекс.Метрику» и сервис Mango Office, чтобы понимать, какие страницы полезны посетителям и откуда они приходят. Нажимая «Принять», вы даёте согласие на обработку персональных данных на условиях, изложенных в тексте согласия.</p>
           <p class="pd-consent__links"><a href="/consent/">Согласие на обработку персональных данных</a><a href="/privacy/">Политика обработки персональных данных</a></p>
         </div>
+        <p class="pd-consent__min-text"><span class="pd-consent__min-label">Статистика посещений сайта</span><a href="/consent/">Согласие</a></p>
         <div class="pd-consent__actions">
           <button class="pd-consent__btn pd-consent__btn--accept" type="button" data-pd-consent-accept>Принять</button>
-          <button class="pd-consent__btn pd-consent__btn--reject" type="button" data-pd-consent-reject>Отклонить</button>
+          <button class="pd-consent__close" type="button" aria-label="Закрыть без согласия" title="Закрыть без согласия" data-pd-consent-reject><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
       </div>
     </aside>
@@ -434,29 +461,16 @@ const consentVersion = '2026-12-08';
     </div>
 
     <slot name="tail" />
-    <script is:inline define:vars={{ metrikaId, consentVersion }}>
+        <script is:inline define:vars={{ metrikaId, consentVersion, mangoSrc, mangoRequiresConsent }}>
     (function(){
       'use strict';
       var KEY = 'mmprom_pd_consent';
       var WITHDRAWN_KEY = 'mmprom_pd_withdrawn';
-      var MONTHS = 12;
-      var loaded = false;
+      var CONSENT = window.MMPROM_PD_CONSENT;
+      var metrikaLoaded = false;
+      var mangoLoaded = false;
 
-      function readConsent(){
-        try {
-          var raw = localStorage.getItem(KEY);
-          if (!raw) return null;
-          var data = JSON.parse(raw);
-          if (!data || data.v !== consentVersion) return null;
-          if (data.a !== 'accept' && data.a !== 'reject') return null;
-          var ts = new Date(data.ts);
-          if (isNaN(ts.getTime())) return null;
-          var expires = new Date(ts.getTime());
-          expires.setMonth(expires.getMonth() + MONTHS);
-          if (expires.getTime() <= Date.now()) return null;
-          return data;
-        } catch (e) { return null; }
-      }
+      function readConsent(){ return CONSENT ? CONSENT.read() : null; }
 
       function saveConsent(action){
         try {
@@ -471,71 +485,95 @@ const consentVersion = '2026-12-08';
         document.cookie = name + '=; expires=' + past + '; path=/; domain=.' + location.hostname;
       }
 
-      function deleteYmCookies(){
+      function deleteTrackingCookies(){
         var cookies = document.cookie ? document.cookie.split(';') : [];
         for (var i = 0; i < cookies.length; i++) {
           var name = cookies[i].split('=')[0].replace(/^\s+|\s+$/g, '');
-          if (name.indexOf('_ym_') === 0) expireCookie(name);
+          if (name.indexOf('_ym_') === 0 || name.indexOf('mgo_') === 0) expireCookie(name);
         }
       }
 
       function loadMetrika(){
-        if (loaded || !metrikaId) return;
-        loaded = true;
+        if (metrikaLoaded || !metrikaId) return;
+        metrikaLoaded = true;
         (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
         m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
         (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
         ym(metrikaId, "init", { clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true });
       }
 
-      var banner = document.getElementById('pd-consent');
+      function loadMango(){
+        if (mangoLoaded || !mangoSrc) return;
+        mangoLoaded = true;
+        var script = document.createElement('script');
+        script.async = true;
+        script.src = mangoSrc;
+        document.body.appendChild(script);
+      }
 
-      function hideBanner(){ if (banner) banner.hidden = true; }
+      var banner = document.getElementById('pd-consent');
+      var consent = readConsent();
+
+      function syncFeedbackOffset(){
+        var h = banner && !banner.hidden ? banner.offsetHeight : 0;
+        document.documentElement.style.setProperty('--pd-consent-h', h + 'px');
+      }
+
+      function render(){
+        if (banner) {
+          banner.hidden = !!(consent && consent.a === 'accept');
+          banner.classList.toggle('pd-consent--min', !!(consent && consent.a === 'reject'));
+        }
+        syncFeedbackOffset();
+      }
 
       function accept(){
         saveConsent('accept');
-        hideBanner();
+        consent = readConsent();
+        render();
         loadMetrika();
+        loadMango();
         if (metrikaId && typeof window.ym === 'function') {
           window.ym(metrikaId, 'reachGoal', 'pd_consent_accept', { version: consentVersion });
         }
+        document.dispatchEvent(new CustomEvent('mmprom:pd-accept'));
       }
 
       function reject(){
         saveConsent('reject');
-        deleteYmCookies();
-        hideBanner();
+        deleteTrackingCookies();
+        consent = readConsent();
+        render();
       }
 
-      var consent = readConsent();
-
+      render();
       if (consent && consent.a === 'accept') {
-        hideBanner();
         loadMetrika();
+        loadMango();
+      } else if (!mangoRequiresConsent) {
+        loadMango();
+      }
+
+      var acceptBtn = banner ? banner.querySelector('[data-pd-consent-accept]') : null;
+      var rejectBtn = banner ? banner.querySelector('[data-pd-consent-reject]') : null;
+      if (acceptBtn) acceptBtn.addEventListener('click', accept);
+      if (rejectBtn) rejectBtn.addEventListener('click', reject);
+
+      if (banner && 'ResizeObserver' in window) {
+        new ResizeObserver(syncFeedbackOffset).observe(banner);
       } else {
-        if (consent) hideBanner();
-        else if (banner) banner.hidden = false;
-        if (banner && !consent) {
-          var acceptBtn = banner.querySelector('[data-pd-consent-accept]');
-          var rejectBtn = banner.querySelector('[data-pd-consent-reject]');
-          if (acceptBtn) acceptBtn.addEventListener('click', accept);
-          if (rejectBtn) rejectBtn.addEventListener('click', reject);
-        }
+        window.addEventListener('resize', syncFeedbackOffset);
       }
 
       var withdrawBtn = document.querySelector('[data-pd-consent-withdraw]');
       if (withdrawBtn) {
-        if (consent && consent.a === 'accept') {
-          withdrawBtn.hidden = false;
-          withdrawBtn.addEventListener('click', function(){
-            saveConsent('reject');
-            deleteYmCookies();
-            try { sessionStorage.setItem(WITHDRAWN_KEY, '1'); } catch (e) {}
-            location.reload();
-          });
-        } else {
-          withdrawBtn.hidden = true;
-        }
+        withdrawBtn.hidden = !(consent && consent.a === 'accept');
+        withdrawBtn.addEventListener('click', function(){
+          saveConsent('reject');
+          deleteTrackingCookies();
+          try { sessionStorage.setItem(WITHDRAWN_KEY, '1'); } catch (e) {}
+          location.reload();
+        });
       }
 
       var statusEl = document.querySelector('[data-pd-consent-status]');
@@ -543,7 +581,7 @@ const consentVersion = '2026-12-08';
         try {
           if (sessionStorage.getItem(WITHDRAWN_KEY) === '1') {
             sessionStorage.removeItem(WITHDRAWN_KEY);
-            statusEl.textContent = 'Согласие отозвано. Метрика отключена.';
+            statusEl.textContent = 'Согласие отозвано. Аналитика отключена.';
             statusEl.hidden = false;
             statusEl.focus();
           }
@@ -554,6 +592,5 @@ const consentVersion = '2026-12-08';
     <script is:inline defer src="/assets/b24-lazy.js?v=1"></script>
     <script is:inline defer src="/assets/menu.js?v=2"></script>
     <script is:inline defer src="/assets/feedback-widget.js?v=1"></script>
-    {isProd && <script is:inline async src="https://widgets.mango-office.ru/site/39811"></script>}
   </body>
 </html>
