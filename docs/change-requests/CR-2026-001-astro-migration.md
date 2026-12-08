@@ -42,6 +42,7 @@
 | atlas-garazhnyj-brandbook.html | `/atlas-garazhnyj/` | WP (в sitemap) |
 | avrora-vitebskij-brandbook.html | `/avrora-vitebskij/` | WP (в sitemap) |
 | (нет; создаётся в блоке замены WP) | `/privacy/` | WP |
+| (нет; новый) | `/consent/` | новый |
 
 Битые цели переписываются в кебаб и остаются битыми: `modalka_zayavki.html` → `/modalka-zayavki/` (82), `kartochka_obekta.html` → `/kartochka-obekta/` (12), `gejt_broshury.html` → `/gejt-broshury/` (2), `gejt_tz.html` → `/gejt-tz/` (1).
 
