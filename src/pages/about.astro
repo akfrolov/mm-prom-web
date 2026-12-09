@@ -14,8 +14,10 @@ import ImgAntaresAfter from '../assets/images/about/antares-after.webp';
 import ImgBrokerageSale from '../assets/images/about/brokerage-sale.webp';
 import ImgBrokerageRent from '../assets/images/about/brokerage-rent.webp';
 import ImgBuildToSuit from '../assets/images/about/build-to-suit.webp';
+import { organizationNode } from '../lib/schema';
+const site = Astro.site ?? new URL('https://mm-prom.ru');
 ---
-<BaseLayout title="О компании — ГК «ММ ПРОМ»" description="ГК «ММ ПРОМ» — девелопер и оператор индустриальной недвижимости Санкт-Петербурга и Ленинградской области: с 2011 года, 38 га индустриальных территорий, 25+ проектов, 150+ компаний-резидентов.">
+<BaseLayout title="О компании — ГК «ММ ПРОМ»" description="ГК «ММ ПРОМ» — девелопер и оператор индустриальной недвижимости Санкт-Петербурга и Ленинградской области: с 2011 года, 38 га индустриальных территорий, 25+ проектов, 150+ компаний-резидентов." jsonLd={organizationNode(site)}>
   <Fragment slot="head">
     <style is:inline>
     /* ═══════════════════════════════════════════════════════════════════════

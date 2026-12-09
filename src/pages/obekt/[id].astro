@@ -6,6 +6,8 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ObjectCard from '../../components/ObjectCard.astro';
 import ObjectParts from '../../components/ObjectParts.astro';
 import SiteButton from '../../components/SiteButton.astro';
+import { resolveOgImage } from '../../lib/og';
+import { realEstateNodes } from '../../lib/schema';
 
 // Страница объекта /obekt/<id>/ (SPEC object-pages, блоки B1/B2).
 // Брендбуки /atlas-garazhnyj/ и /avrora-vitebskij/ — отдельные маршруты фичи
@@ -123,53 +125,16 @@ const mapPins = obj.id === 'atlas-garazhny-3'
       { coords: [59.843589, 30.435506], title: '25 минут до центра', sub: 'Петербург' },
     ]
   : null;
-// Микроразметка: хлебные крошки + карточка объекта (адрес, гео, площадь, specs).
-// Цена во всех объектах «по запросу», поэтому Offer не выводим.
+// Микроразметка: Place + RealEstateListing (адрес, гео, specs, Offer) из
+// src/lib/schema.ts. Хлебные крошки (BreadcrumbList) отдаёт Breadcrumbs.
 const siteUrl = Astro.site ?? new URL('https://mm-prom.ru');
-const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
-const jsonLdImage = new URL(ogImage ?? '/mmprom-logo.png', siteUrl).href;
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Главная', item: new URL('/', siteUrl).href },
-        { '@type': 'ListItem', position: 2, name: 'Каталог', item: new URL('/katalog/', siteUrl).href },
-        { '@type': 'ListItem', position: 3, name: d.title, item: canonicalUrl },
-      ],
-    },
-    {
-      '@type': 'RealEstateListing',
-      name: d.title,
-      description: pageDescription,
-      url: canonicalUrl,
-      image: [jsonLdImage],
-      about: {
-        '@type': 'Place',
-        name: d.title,
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: d.address,
-          addressLocality: d.location === 'spb' ? 'Санкт-Петербург' : d.district,
-          addressRegion: d.location === 'spb' ? 'Санкт-Петербург' : 'Ленинградская область',
-          addressCountry: 'RU',
-        },
-        geo: { '@type': 'GeoCoordinates', latitude: d.coords[0], longitude: d.coords[1] },
-        ...(d.areaNum
-          ? { floorSize: { '@type': 'QuantitativeValue', value: d.areaNum, unitCode: 'MTK' } }
-          : {}),
-      },
-      additionalProperty: d.specs.map(([, name, value]) => ({ '@type': 'PropertyValue', name, value })),
-    },
-  ],
-};
+const ogImageUrl = resolveOgImage(ogImage, siteUrl);
+const schemaNodes = realEstateNodes(siteUrl, obj, ogImageUrl);
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription} ogImage={ogImage}>
+<BaseLayout title={pageTitle} description={pageDescription} ogImage={ogImage} jsonLd={schemaNodes}>
   <Fragment slot="head">
     <link rel="stylesheet" href="/assets/object-card.css?v=7">
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
     <style is:inline>
     /* ═══════════════════════════════════════════════════════════════════════
        ГК «ММ ПРОМ» — карточка объекта /obekt/<id>/ (SPEC object-pages, блок B1)

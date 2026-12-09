@@ -7,12 +7,16 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import SiteButton from '../components/SiteButton.astro';
 import ObjectCard from '../components/ObjectCard.astro';
 import { getCollection } from 'astro:content';
+import { serviceNode } from '../lib/schema';
+import { serviceBySlug } from '../data/services';
 const objects = (await getCollection('objects')).sort((a, b) => a.data.sort - b.data.sort);
 const objById = Object.fromEntries(objects.map((o) => [o.id, o]));
 const saleObjects = ['atlas-garazhny', 'atlas-garazhny-3', 'avrora-vitebsky', 'voyskovitsy', 'rabochaya', 'antares'].map((id) => objById[id]);
 const mapObjects = objects.map(({ id, data }) => ({ id, title: data.title, coords: data.coords, address: data.address, area: data.area }));
+const site = Astro.site ?? new URL('https://mm-prom.ru');
+const schema = serviceNode(site, serviceBySlug['prodazha']);
 ---
-<BaseLayout title="Продажа промышленной недвижимости — ГК «ММ ПРОМ»" description="Подберем покупателя на ваш объект или найдем площадку для развития вашего производства или инвестиций.">
+<BaseLayout title="Продажа промышленной недвижимости — ГК «ММ ПРОМ»" description="Подберем покупателя на ваш объект или найдем площадку для развития вашего производства или инвестиций." jsonLd={schema}>
   <Fragment slot="head">
   <link rel="stylesheet" href="/assets/object-card.css?v=7">
     <style is:inline>

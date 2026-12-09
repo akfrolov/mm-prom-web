@@ -3,8 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import SiteButton from '../components/SiteButton.astro';
+import { organizationNode } from '../lib/schema';
+const site = Astro.site ?? new URL('https://mm-prom.ru');
 ---
-<BaseLayout title="Контакты — ГК «ММ ПРОМ»" description="Контакты ГК «ММ ПРОМ»: офис в Санкт-Петербурге, ул. Савушкина, 125 к.6, телефон 8 800 333 10 10, почта info@mm-prom.ru и Телеграм-канал.">
+<BaseLayout title="Контакты — ГК «ММ ПРОМ»" description="Контакты ГК «ММ ПРОМ»: офис в Санкт-Петербурге, ул. Савушкина, 125 к.6, телефон 8 800 333 10 10, почта info@mm-prom.ru и Телеграм-канал." jsonLd={organizationNode(site)}>
   <Fragment slot="head">
     <style is:inline>
     /* ═══════════════════════════════════════════════════════════════════════

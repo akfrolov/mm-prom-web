@@ -4,8 +4,11 @@ import ServiceCard from '../components/ServiceCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import SiteButton from '../components/SiteButton.astro';
+import { SERVICES } from '../data/services';
+import { itemListNode } from '../lib/schema';
+const site = Astro.site ?? new URL('https://mm-prom.ru');
 ---
-<BaseLayout title="Услуги — ГК «ММ ПРОМ»" description="Девять услуг ГК «ММ ПРОМ» по промышленной недвижимости: аренда, продажа, строительство, девелопмент, редевелопмент, управление, консалтинг, трейд-ин и финансирование.">
+<BaseLayout title="Услуги — ГК «ММ ПРОМ»" description="Девять услуг ГК «ММ ПРОМ» по промышленной недвижимости: аренда, продажа, строительство, девелопмент, редевелопмент, управление, консалтинг, трейд-ин и финансирование." jsonLd={itemListNode(site, { name: 'Услуги', items: SERVICES.map((s) => ({ name: s.name, path: `/${s.slug}/` })) })}>
   <Fragment slot="head">
     <style is:inline>
     /* ═══════════════════════════════════════════════════════════════════════

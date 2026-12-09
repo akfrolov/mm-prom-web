@@ -6,8 +6,12 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import SiteButton from '../components/SiteButton.astro';
 import { Image } from 'astro:assets';
 import ImgHero from '../assets/images/inner-optimized.webp';
+import { serviceNode } from '../lib/schema';
+import { serviceBySlug } from '../data/services';
+const site = Astro.site ?? new URL('https://mm-prom.ru');
+const schema = serviceNode(site, serviceBySlug['consalting']);
 ---
-<BaseLayout title="Консалтинг по промышленной недвижимости — ГК «ММ ПРОМ»" description="Консалтинг по промышленной недвижимости ГК «ММ ПРОМ»: аудит объектов, техническое задание, финансовая модель и дорожная карта проекта.">
+<BaseLayout title="Консалтинг по промышленной недвижимости — ГК «ММ ПРОМ»" description="Консалтинг по промышленной недвижимости ГК «ММ ПРОМ»: аудит объектов, техническое задание, финансовая модель и дорожная карта проекта." jsonLd={schema}>
   <Fragment slot="head">
     <style is:inline>
     /* ═══════════════════════════════════════════════════════════════════════

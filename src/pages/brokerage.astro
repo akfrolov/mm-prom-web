@@ -6,10 +6,14 @@ import CtaBand from '../components/CtaBand.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import SiteButton from '../components/SiteButton.astro';
 import { getCollection } from 'astro:content';
+import { serviceNode } from '../lib/schema';
+import { serviceBySlug } from '../data/services';
 const objects = (await getCollection('objects')).sort((a, b) => a.data.sort - b.data.sort);
 const mapObjects = objects.map(({ id, data }) => ({ id, title: data.title, coords: data.coords, address: data.address, area: data.area }));
+const site = Astro.site ?? new URL('https://mm-prom.ru');
+const schema = serviceNode(site, serviceBySlug['brokerage']);
 ---
-<BaseLayout title="Подбор недвижимости — ГК «ММ ПРОМ»" description="Подбор промышленной недвижимости в Санкт-Петербурге и Ленинградской области: объект под задачи бизнеса, юридический и технический аудит, сопровождение сделки до результата.">
+<BaseLayout title="Подбор недвижимости — ГК «ММ ПРОМ»" description="Подбор промышленной недвижимости в Санкт-Петербурге и Ленинградской области: объект под задачи бизнеса, юридический и технический аудит, сопровождение сделки до результата." jsonLd={schema}>
   <Fragment slot="head">
     <style is:inline>
     /* ═══════════════════════════════════════════════════════════════════════

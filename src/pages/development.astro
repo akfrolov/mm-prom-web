@@ -8,8 +8,12 @@ import ProjectCard from '../components/ProjectCard.astro';
 import { Image } from 'astro:assets';
 import ImgHero from '../assets/images/development.avif';
 import { developmentProjects } from '../data/projects';
+import { serviceNode } from '../lib/schema';
+import { serviceBySlug } from '../data/services';
+const site = Astro.site ?? new URL('https://mm-prom.ru');
+const schema = serviceNode(site, serviceBySlug['development']);
 ---
-<BaseLayout title="Построим завод или промышленный комплекс под ключ — ГК «ММ ПРОМ»" description="Девелопмент под ключ от ГК «ММ ПРОМ»: построим завод или промышленный комплекс — от подбора участка и технического задания до ввода в эксплуатацию и запуска.">
+<BaseLayout title="Построим завод или промышленный комплекс под ключ — ГК «ММ ПРОМ»" description="Девелопмент под ключ от ГК «ММ ПРОМ»: построим завод или промышленный комплекс — от подбора участка и технического задания до ввода в эксплуатацию и запуска." jsonLd={schema}>
   <Fragment slot="head">
     <link rel="stylesheet" href="/assets/project-card.css?v=1">
     <style is:inline>

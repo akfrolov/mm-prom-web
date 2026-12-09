@@ -1,4 +1,6 @@
 ---
+import { breadcrumbNode } from '../lib/schema';
+
 interface Item {
   href?: string;
   label: string;
@@ -6,9 +8,12 @@ interface Item {
 
 interface Props {
   items: Item[];
+  schema?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, schema = true } = Astro.props;
+const site = Astro.site ?? new URL('https://mm-prom.ru');
+const currentPath = Astro.url.pathname;
 ---
 
 <section id="breadcrumbs" class="b-breadcrumbs">
@@ -20,3 +25,10 @@ const { items } = Astro.props;
     </ol>
   </div>
 </section>
+
+{schema && (
+  <script type="application/ld+json" is:inline set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [breadcrumbNode(site, items, currentPath)],
+  }).replace(/</g, '\\u003c')} />
+)}

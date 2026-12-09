@@ -6,8 +6,12 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import SiteButton from '../components/SiteButton.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { redevelopmentProjects } from '../data/projects';
+import { serviceNode } from '../lib/schema';
+import { serviceBySlug } from '../data/services';
+const site = Astro.site ?? new URL('https://mm-prom.ru');
+const schema = serviceNode(site, serviceBySlug['redevelopment']);
 ---
-<BaseLayout title="Редевелопмент — ГК «ММ ПРОМ»" description="Редевелопмент от ГК «ММ ПРОМ»: реконструкция и реновация существующих зданий. Технический аудит конструкций, проект модернизации и строительно-монтажные работы. Превращаем устаревшие советские заводы и административные корпуса в современные производственные зоны, технопарки и индустриальные объекты.">
+<BaseLayout title="Редевелопмент — ГК «ММ ПРОМ»" description="Редевелопмент от ГК «ММ ПРОМ»: реконструкция и реновация существующих зданий. Технический аудит конструкций, проект модернизации и строительно-монтажные работы. Превращаем устаревшие советские заводы и административные корпуса в современные производственные зоны, технопарки и индустриальные объекты." jsonLd={schema}>
   <Fragment slot="head">
     <link rel="stylesheet" href="/assets/project-card.css?v=1">
     <style is:inline>

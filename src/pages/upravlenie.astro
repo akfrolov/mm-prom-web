@@ -8,8 +8,12 @@ import ImgHero from '../assets/images/upravlenie/upravlenie-hero.webp';
 import ImgAerial from '../assets/images/upravlenie/upravlenie-aerial.webp';
 import ImgHall from '../assets/images/upravlenie/upravlenie-hall.webp';
 import ImgCrane from '../assets/images/upravlenie/upravlenie-crane.webp';
+import { serviceNode } from '../lib/schema';
+import { serviceBySlug } from '../data/services';
+const site = Astro.site ?? new URL('https://mm-prom.ru');
+const schema = serviceNode(site, serviceBySlug['upravlenie']);
 ---
-<BaseLayout title="Управляющая компания ГК «ММ ПРОМ» — управление промышленной недвижимостью" description="Управляющая компания ГК «ММ ПРОМ»: эксплуатация и управление промышленной недвижимостью в Санкт-Петербурге и Ленобласти. Аудит объекта, работа с арендаторами, инженерные системы, юридическое сопровождение — система единого окна.">
+<BaseLayout title="Управляющая компания ГК «ММ ПРОМ» — управление промышленной недвижимостью" description="Управляющая компания ГК «ММ ПРОМ»: эксплуатация и управление промышленной недвижимостью в Санкт-Петербурге и Ленобласти. Аудит объекта, работа с арендаторами, инженерные системы, юридическое сопровождение — система единого окна." jsonLd={schema}>
   <Fragment slot="head">
     <style is:inline>
     /* ═══════════════════════════════════════════════════════════════════════

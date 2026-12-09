@@ -4,6 +4,8 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ObjectCard from '../components/ObjectCard.astro';
 import SiteButton from '../components/SiteButton.astro';
 import { getCollection } from 'astro:content';
+import { itemListNode } from '../lib/schema';
+const site = Astro.site ?? new URL('https://mm-prom.ru');
 const objects = (await getCollection('objects')).sort((a, b) => a.data.sort - b.data.sort);
 const typeRank: Record<string, number> = { park: 0, production: 1, warehouse: 2, storage: 3, land: 4 };
 const byTypeThenSort = (a: (typeof objects)[number], b: (typeof objects)[number]) =>
@@ -29,8 +31,16 @@ const objectsWord = plural(totalCount, 'объект', 'объекта', 'объ
 const mapObjects = objects.map(({ id, data }) => ({
   id, title: data.title, area: data.area, address: data.address, coords: data.coords,
 }));
+const brandRoutes: Record<string, string> = {
+  'atlas-garazhny': '/atlas-garazhnyj/',
+  'avrora-vitebsky': '/avrora-vitebskij/',
+};
+const catalogItems = objects.map((o) => ({
+  name: o.data.title,
+  path: brandRoutes[o.id] ?? `/obekt/${o.id}/`,
+}));
 ---
-<BaseLayout title="Каталог объектов — ГК «ММ ПРОМ»" description="Каталог производственной недвижимости Санкт-Петербурга и Ленинградской области: индустриальные парки, производственно-складские комплексы, склады и земельные участки. Фильтры по типу, сделке, площади и локации, интерактивная карта.">
+<BaseLayout title="Каталог объектов — ГК «ММ ПРОМ»" description="Каталог производственной недвижимости Санкт-Петербурга и Ленинградской области: индустриальные парки, производственно-складские комплексы, склады и земельные участки. Фильтры по типу, сделке, площади и локации, интерактивная карта." jsonLd={itemListNode(site, { name: 'Каталог объектов', items: catalogItems })}>
   <Fragment slot="head">
   <link rel="stylesheet" href="/assets/object-card.css?v=7">
     <style is:inline>

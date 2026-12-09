@@ -5,13 +5,15 @@ import FaqSection from '../components/FaqSection.astro';
 import SiteButton from '../components/SiteButton.astro';
 import ObjectCard from '../components/ObjectCard.astro';
 import { getCollection } from 'astro:content';
+import { organizationNode, webSiteNode } from '../lib/schema';
+const site = Astro.site ?? new URL('https://mm-prom.ru');
 const objects = (await getCollection('objects')).sort((a, b) => a.data.sort - b.data.sort);
 const objById = Object.fromEntries(objects.map((o) => [o.id, o]));
 const ribbonParks = ['atlas-garazhny', 'avrora-vitebsky', 'antares'].map((id) => objById[id]);
 const ribbonProduction = ['voyskovitsy', 'volhonskoe', 'parnas'].map((id) => objById[id]);
 const ribbonLand = ['land-volosovo', 'land-koltushi', 'land-tervolovo'].map((id) => objById[id]);
 ---
-<BaseLayout title="Единое окно промышленника — ГК «ММ ПРОМ»" description="ГК «ММ ПРОМ» — единое окно промышленника: комплексные решения и полный цикл услуг по промышленной недвижимости — аренда, покупка, управление и строительство объектов. С 2011 года: 200 000+ м² в управлении, 25+ проектов, 150+ компаний-резидентов.">
+<BaseLayout title="Единое окно промышленника — ГК «ММ ПРОМ»" description="ГК «ММ ПРОМ» — единое окно промышленника: комплексные решения и полный цикл услуг по промышленной недвижимости — аренда, покупка, управление и строительство объектов. С 2011 года: 200 000+ м² в управлении, 25+ проектов, 150+ компаний-резидентов." jsonLd={[organizationNode(site), webSiteNode(site)]}>
   <Fragment slot="head">
   <link rel="preload" as="image" href="/assets/external/main-poster.webp?v=1" fetchpriority="high">
   <link rel="stylesheet" href="/assets/object-card.css?v=7">

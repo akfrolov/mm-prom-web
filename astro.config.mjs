@@ -1,6 +1,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
+import flattenSitemap from './src/integrations/flatten-sitemap.mjs';
 
 // Миграция HTML → Astro (CR-2026-001).
 // compressHTML: false обязателен для механического порта — дефолт v7 'jsx'
@@ -19,7 +20,7 @@ export default defineConfig({
   redirects: {
     '/investcomp/': '/investoram/',
   },
-  integrations: [sitemap(), mdx()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/investcomp/') }), flattenSitemap(), mdx()],
   fonts: [
     {
       provider: fontProviders.google(),

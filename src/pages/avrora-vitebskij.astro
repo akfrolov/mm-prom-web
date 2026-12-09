@@ -7,8 +7,18 @@ import ImgContacts from '../assets/images/b929d920-contacts-photo-new.webp';
 import SiteButton from '../components/SiteButton.astro';
 import TzBanner from '../components/TzBanner.astro';
 import B24Loader from '../components/B24Loader.astro';
+import { getCollection } from 'astro:content';
+import { realEstateNodes } from '../lib/schema';
+import { resolveOgImage } from '../lib/og';
+
+const site = Astro.site ?? new URL('https://mm-prom.ru');
+const objects = await getCollection('objects');
+const promoObj = objects.find((entry) => entry.id === 'avrora-vitebsky');
+const schemaNodes = promoObj
+  ? realEstateNodes(site, promoObj, resolveOgImage(promoObj.data.image, site))
+  : null;
 ---
-<BaseLayout title="Индустриальный парк «Аврора Витебский» — ГК «ММ ПРОМ»" description="Аврора Витебский — новый индустриальный парк на Витебском проспекте: 38 га, участки от 1 га, мощности 1–25 МВт, строительство под ключ.">
+<BaseLayout title="Индустриальный парк «Аврора Витебский» — ГК «ММ ПРОМ»" description="Аврора Витебский — новый индустриальный парк на Витебском проспекте: 38 га, участки от 1 га, мощности 1–25 МВт, строительство под ключ." jsonLd={schemaNodes}>
   <Fragment slot="head">
     <style is:inline>
     /* ═══════════════════════════════════════════════════════════════════════
