@@ -8,6 +8,13 @@ function siteRoot(site: URL): string {
 /** Организация ГК «ММ ПРОМ» — единый узел для всех страниц. */
 export function organizationNode(site: URL) {
   const root = siteRoot(site);
+  const address = {
+    '@type': 'PostalAddress',
+    streetAddress: 'ул. Савушкина, 125 к.6',
+    addressLocality: 'Санкт-Петербург',
+    addressRegion: 'Санкт-Петербург',
+    addressCountry: 'RU',
+  };
   return {
     '@type': 'Organization',
     '@id': `${root}#organization`,
@@ -18,18 +25,20 @@ export function organizationNode(site: URL) {
     image: new URL('/mmprom-logo.png', site).href,
     telephone: '+7 (800) 333-10-10',
     email: 'info@mm-prom.ru',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'ул. Савушкина, 125 к.6',
-      addressLocality: 'Санкт-Петербург',
-      addressRegion: 'Санкт-Петербург',
-      addressCountry: 'RU',
-    },
-    openingHoursSpecification: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens: '09:00',
-      closes: '19:00',
+    address,
+    // openingHoursSpecification допустим только на Place/LocalBusiness, не на
+    // Organization: офис моделируется отдельным Place внутри location.
+    location: {
+      '@type': 'Place',
+      '@id': `${root}#office`,
+      name: 'Офис ГК «ММ ПРОМ»',
+      address,
+      openingHoursSpecification: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        opens: '09:00',
+        closes: '19:00',
+      },
     },
     contactPoint: {
       '@type': 'ContactPoint',
@@ -130,9 +139,13 @@ export function realEstateNodes(
   site: URL,
   obj: CollectionEntry<'objects'>,
   imageUrl: string,
+  pagePath?: string,
 ) {
   const d = obj.data;
-  const url = new URL(`/obekt/${obj.id}/`, site).href;
+  // Карточки брендбуков живут на отдельных промо-маршрутах (/atlas-garazhnyj/,
+  // /avrora-vitebskij/), а не на /obekt/<id>/: url Offer/RealEstateListing должен
+  // указывать на реально существующую страницу, иначе 404.
+  const url = new URL(pagePath ?? `/obekt/${obj.id}/`, site).href;
   const description = (d.hero?.description ?? d.hero?.text ?? d.desc).replace(/\s+/g, ' ').trim();
   const price = parseRub(d.price);
   const offers = !d.busy
@@ -142,8 +155,8 @@ export function realEstateNodes(
         availability: 'https://schema.org/InStock',
         businessFunction:
           dealType === 'rent'
-            ? 'https://schema.org/LeaseOut'
-            : 'https://schema.org/Sell',
+            ? 'http://purl.org/goodrelations/v1#LeaseOut'
+            : 'http://purl.org/goodrelations/v1#Sell',
         url,
         ...(price !== null ? { price } : {}),
       }))

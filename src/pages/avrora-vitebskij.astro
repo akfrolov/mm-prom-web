@@ -7,6 +7,7 @@ import ImgContacts from '../assets/images/b929d920-contacts-photo-new.webp';
 import SiteButton from '../components/SiteButton.astro';
 import TzBanner from '../components/TzBanner.astro';
 import B24Loader from '../components/B24Loader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { getCollection } from 'astro:content';
 import { realEstateNodes } from '../lib/schema';
 import { resolveOgImage } from '../lib/og';
@@ -15,7 +16,7 @@ const site = Astro.site ?? new URL('https://mm-prom.ru');
 const objects = await getCollection('objects');
 const promoObj = objects.find((entry) => entry.id === 'avrora-vitebsky');
 const schemaNodes = promoObj
-  ? realEstateNodes(site, promoObj, resolveOgImage(promoObj.data.image, site))
+  ? realEstateNodes(site, promoObj, resolveOgImage(promoObj.data.image, site), '/avrora-vitebskij/')
   : null;
 ---
 <BaseLayout title="Индустриальный парк «Аврора Витебский» — ГК «ММ ПРОМ»" description="Аврора Витебский — новый индустриальный парк на Витебском проспекте: 38 га, участки от 1 га, мощности 1–25 МВт, строительство под ключ." jsonLd={schemaNodes}>
@@ -678,15 +679,13 @@ html.js .reveal{transition-delay:calc(var(--i,0) * 70ms)}
   </Fragment>
 <!-- ═══ Аврора Витебский ═══ -->
 
-  <section id="breadcrumbs" class="b-breadcrumbs">
-    <div class="container">
-      <ol>
-        <li><a href="/">Главная</a></li>
-        <li><a href="/katalog/">Каталог объектов</a></li>
-        <li><span aria-current="page">Аврора Витебский</span></li>
-      </ol>
-    </div>
-  </section>
+  <Breadcrumbs
+    items={[
+      { href: '/', label: 'Главная' },
+      { href: '/katalog/', label: 'Каталог объектов' },
+      { label: 'Аврора Витебский' },
+    ]}
+  />
 
   <section id="hero" class="b-hero b-hero--service obj-hero">
     <div class="b-hero__glow b-hero__glow--purple"></div>

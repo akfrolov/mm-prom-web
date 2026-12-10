@@ -12,6 +12,7 @@ import TzBanner from '../components/TzBanner.astro';
 import FaqSection from '../components/FaqSection.astro';
 import SiteButton from '../components/SiteButton.astro';
 import B24Loader from '../components/B24Loader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { B24_FORMS } from '../lib/b24';
 import { getCollection } from 'astro:content';
 import { realEstateNodes } from '../lib/schema';
@@ -21,7 +22,7 @@ const site = Astro.site ?? new URL('https://mm-prom.ru');
 const objects = await getCollection('objects');
 const promoObj = objects.find((entry) => entry.id === 'atlas-garazhny');
 const schemaNodes = promoObj
-  ? realEstateNodes(site, promoObj, resolveOgImage(promoObj.data.image, site))
+  ? realEstateNodes(site, promoObj, resolveOgImage(promoObj.data.image, site), '/atlas-garazhnyj/')
   : null;
 ---
 <BaseLayout title="Атлас Гаражный — 2 очередь: технопарк | ГК «ММ ПРОМ»" description="Атлас Гаражный — 2 очередь: технопарк в Обухово, общая площадь здания 10 537 м², 4 этажа производственных площадей, кран-балки 10 т, 1 МВт с возможностью увеличения, 5 минут до КАД." jsonLd={schemaNodes}>
@@ -680,15 +681,13 @@ html.js .reveal{transition-delay:calc(var(--i,0) * 70ms)}
   </Fragment>
 <!-- ═══ Атлас Гаражный — 2 очередь ═══ -->
 
-  <section id="breadcrumbs" class="b-breadcrumbs">
-    <div class="container">
-      <ol>
-        <li><a href="/">Главная</a></li>
-        <li><a href="/katalog/">Каталог объектов</a></li>
-        <li><span aria-current="page">Атлас Гаражный — 2 очередь</span></li>
-      </ol>
-    </div>
-  </section>
+  <Breadcrumbs
+    items={[
+      { href: '/', label: 'Главная' },
+      { href: '/katalog/', label: 'Каталог объектов' },
+      { label: 'Атлас Гаражный — 2 очередь' },
+    ]}
+  />
 
   <section id="hero" class="b-hero b-hero--service obj-hero">
     <div class="b-hero__glow b-hero__glow--purple"></div>
