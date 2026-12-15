@@ -14,7 +14,10 @@
 
    iframe-карты: вместо <iframe src> в разметке ставится
       <div data-mm-map-frame data-src="..." data-title="..."></div>
-    Скрипт сам создаёт iframe после согласия или по клику. */
+    Скрипт сам создаёт iframe после согласия или по клику.
+
+   Временный режим (CR-2026-004): при window.MMPROM_CONSENT_GATE_ENABLED === false
+   карты грузятся без согласия, заглушка не показывается. */
 (function () {
   var API = 'https://api-maps.yandex.ru/2.1/?apikey=2ae53810-6967-43df-9165-4003eeb71cbf&lang=ru_RU&ver=2.1.0';
   var waiting = [];
@@ -23,6 +26,7 @@
   var userOpened = false;
 
   function accepted() {
+    if (window.MMPROM_CONSENT_GATE_ENABLED === false) return true;
     return !!(window.MMPROM_PD_CONSENT && window.MMPROM_PD_CONSENT.accepted());
   }
 

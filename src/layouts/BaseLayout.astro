@@ -32,6 +32,7 @@ const metrikaId = isProd ? 109764749 : 0;
 const consentVersion = '2026-12-08';
 const mangoSrc = isProd ? 'https://widgets.mango-office.ru/site/39811' : '';
 const mangoRequiresConsent = true;
+const consentGateEnabled = false;
 ---
 <!doctype html>
 <html lang="ru">
@@ -49,7 +50,8 @@ const mangoRequiresConsent = true;
         img.src = img.src.replace(/\.(webp|avif)(?=\?|$)/, '.jpg');
       }, true);
     </script>
-    <script is:inline define:vars={{ consentVersion }}>
+    <script is:inline define:vars={{ consentVersion, consentGateEnabled }}>
+      window.MMPROM_CONSENT_GATE_ENABLED = consentGateEnabled;
       window.MMPROM_PD_CONSENT = {
         key: 'mmprom_pd_consent',
         months: 12,
@@ -451,7 +453,7 @@ const mangoRequiresConsent = true;
     </footer>
 
     <slot name="tail" />
-        <script is:inline define:vars={{ metrikaId, consentVersion, mangoSrc, mangoRequiresConsent }}>
+        <script is:inline define:vars={{ metrikaId, consentVersion, mangoSrc, mangoRequiresConsent, consentGateEnabled }}>
     (function(){
       'use strict';
       var KEY = 'mmprom_pd_consent';
@@ -531,13 +533,16 @@ const mangoRequiresConsent = true;
 
       function reject(){
         saveConsent('reject');
-        deleteTrackingCookies();
+        if (consentGateEnabled) deleteTrackingCookies();
         consent = readConsent();
         render();
       }
 
       render();
-      if (consent && consent.a === 'accept') {
+      if (!consentGateEnabled) {
+        loadMetrika();
+        loadMango();
+      } else if (consent && consent.a === 'accept') {
         loadMetrika();
         loadMango();
       } else if (!mangoRequiresConsent) {
@@ -556,7 +561,10 @@ const mangoRequiresConsent = true;
       }
 
       var withdrawBtn = document.querySelector('[data-pd-consent-withdraw]');
-      if (withdrawBtn) {
+      if (!consentGateEnabled) {
+        var withdrawBlocks = document.querySelectorAll('.pd-withdraw');
+        for (var wi = 0; wi < withdrawBlocks.length; wi++) withdrawBlocks[wi].hidden = true;
+      } else if (withdrawBtn) {
         withdrawBtn.hidden = !(consent && consent.a === 'accept');
         withdrawBtn.addEventListener('click', function(){
           saveConsent('reject');
@@ -571,9 +579,11 @@ const mangoRequiresConsent = true;
         try {
           if (sessionStorage.getItem(WITHDRAWN_KEY) === '1') {
             sessionStorage.removeItem(WITHDRAWN_KEY);
-            statusEl.textContent = 'Согласие отозвано. Аналитика отключена.';
-            statusEl.hidden = false;
-            statusEl.focus();
+            if (consentGateEnabled) {
+              statusEl.textContent = 'Согласие отозвано. Аналитика отключена.';
+              statusEl.hidden = false;
+              statusEl.focus();
+            }
           }
         } catch (e) {}
       }

@@ -3,11 +3,15 @@
 | Параметр | Значение |
 |----------|----------|
 | **Фича** | pd-consent (SPEC: `docs/features/pd-consent/SPEC.md`) |
-| **Версия** | 1.1.0 |
+| **Версия** | 1.2.0 |
 | **Статус** | draft |
-| **CR** | `docs/change-requests/CR-2026-003-pd-consent.md` |
+| **CR** | `docs/change-requests/CR-2026-003-pd-consent.md`, `docs/change-requests/CR-2026-004-analytics-bez-soglasiya.md` |
 
-Общий порядок: `npm run build` + `npx astro check` зелёные → grep DOM-якорей →
+Разделы «Баннер и хранение» (кроме P-8), «Mango Office», «Карты» (кроме K-1,
+K-2, K-5), «Отзыв», «Страницы и подвал» и «Адаптив и доступность» описывают
+поведение при `consentGateEnabled = true`. При текущем значении `false`
+основные проверки — раздел «Временный режим»; прежние проверки выполняются
+после возврата гейта. Общий порядок: `npm run build` + `npx astro check` зелёные → grep DOM-якорей →
 `npm run preview`, Playwright (`skill('webapp-testing')`, контекст
 `reducedMotion:'reduce'`, ожидание `document.fonts.ready`). Запросы к
 `mc.yandex.ru/**`, `widgets.mango-office.ru/**`, `api-maps.yandex.ru/**`,
@@ -65,6 +69,21 @@
 | D-4 | `/sitemap-0.xml` содержит `/consent/` | HTTP |
 | D-5 | Ссылки подвала `/privacy/` и `/consent/` ведут на 200 | Playwright |
 | D-6 | В `dist/` нет `<noscript>` с `mc.yandex.ru` и нет `<iframe src="https://yandex.ru/map-widget` в HTML | Grep |
+
+## Временный режим (CR-2026-004)
+
+Проверять при `consentGateEnabled = false`.
+
+| ID | Проверка | Как |
+|----|----------|-----|
+| T-1 | Чистый профиль: виден полный баннер с «Принять» и крестиком; без клика идут запросы к `mc.yandex.ru/metrika/tag.js` и `widgets.mango-office.ru/site/39811` по одному разу | Playwright: route-счётчики |
+| T-2 | Крестик: запись `a=reject`, баннер в полосе `pd-consent--min`, cookie `_ym_*` и `mgo_*` не удаляются, новых дублей скриптов нет | Playwright + `document.cookie` |
+| T-3 | «Принять» после чистого профиля или полосы: запись `a=accept`, баннер скрыт, `reachGoal` отправлен, повторных запросов `tag.js` и Mango нет | Playwright |
+| T-4 | Повторный заход с `a=reject`: тонкая полоса, Метрика, Mango и карты загружаются | Playwright: localStorage + route-счётчики |
+| T-5 | `/consent/` и `/privacy/`: блок `.pd-withdraw` скрыт при чистом профиле и после «Принять»; статус «Согласие отозвано. Аналитика отключена.» не появляется | Playwright |
+| T-6 | Карты: iframe на `/` и `/contact/` создаётся без клика; API-карты на страницах услуг и в каталоге грузятся без заглушки «Показать карту» | Playwright |
+| T-7 | Staging-сборка (`MMPROM_ENV=staging`): запросов к Метрике и Mango нет, карты грузятся без согласия | Playwright по staging preview |
+| T-8 | `window.MMPROM_CONSENT_GATE_ENABLED === false` доступна в `<head>` до отложенных скриптов; при `consentGateEnabled = true` возвращается прежнее поведение (проверять только при смене решения) | Grep + Playwright |
 
 ## Адаптив и доступность
 
