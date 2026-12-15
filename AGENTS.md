@@ -178,7 +178,7 @@ Astro-шаблоны + `astro check`; серверный код — типы и�
 ## Деплой
 
 - **Prod (mm-prom.ru) — Kamal на tessa**: из корня репо
-  `tessa-infra/kamal deploy -c config/deploy.yml` (хост `deploy@139.100.238.81`,
+  `tessa-infra/kamal deploy -c config/deploy.yml` (хост `deploy@193.178.170.179`,
   образ `cr.selcloud.ru/buro/mm-prom`, kamal-proxy + Let's Encrypt). Сборка —
   `Dockerfile`: node 24 → `astro build` (prod-режим) → nginx:alpine; раздача —
   `deploy/nginx.conf` (www → apex, кэш `/_astro`, 404.html, robots).
@@ -189,7 +189,7 @@ Astro-шаблоны + `astro check`; серверный код — типы и�
   монитор `https://mm-prom.ru/` (60 с, порог 3); конфиг —
   `tessa-infra/apps/glitchtip/monitors-seed.sh`, алерт «Падение приложений
   (uptime)» → Telegram.
-- **DNS (reg.ru)**: apex `mm-prom.ru` — A на `139.100.238.81`; `www` — CNAME
+- **DNS (reg.ru)**: apex `mm-prom.ru` — A на `193.178.170.179`; `www` — CNAME
   на `mm-prom.ru` (kamal-proxy выпускает сертификаты на оба имени).
 - **Staging**: staging-режим остаётся для локальных проверок
   (`MMPROM_ENV=staging`, noindex, без Метрики, robots без Sitemap); отдельного

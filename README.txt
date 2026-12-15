@@ -71,7 +71,7 @@ staging (noindex): MMPROM_ENV=staging ASTRO_SITE=<staging-домен> npm run bu
 
 Деплой
 ------
-Прод mm-prom.ru — Kamal на tessa (139.100.238.81):
+Прод mm-prom.ru — Kamal на tessa (193.178.170.179):
 `tessa-infra/kamal deploy -c config/deploy.yml`. Dockerfile: Astro build →
 nginx (deploy/nginx.conf), kamal-proxy + Let's Encrypt. GitHub Pages
 (.github/workflows/deploy.yml) — резерв, домен обслуживает tessa.

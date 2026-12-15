@@ -32,4 +32,4 @@ proxy:
 
 servers:
   web:
-    - deploy@139.100.238.81
+    - deploy@193.178.170.179
