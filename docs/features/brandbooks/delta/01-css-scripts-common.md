@@ -159,9 +159,9 @@ block по guard-проверке, REGRESSION.md п. 6).
 
 **Было → Стало.**
 - Было (А 728, Б 671): статический `<script src="…api-maps.yandex.ru/…2.1…"
-  id="mmprom-yamap-api-js" apikey="5971e07b-34fb-45e3-9d72-1be19c9ef821" …>`
+  id="mmprom-yamap-api-js" apikey="<YANDEX_MAPS_API_KEY>" …>`
   в начале tail.
-  Стало: тот же тег с ключом `2ae53810-6967-43df-9165-4003eeb71cbf` — как в
+  Стало: тот же тег с ключом `<YANDEX_MAPS_API_KEY>` — как в
   ЭА 1681 / ЭВ 1606 (общий ключ каталога/услуг); `lang`/версия API — без
   изменений.
 - Было (А 826–847, Б 769–790): фрагмент офисной карты `#office-map`

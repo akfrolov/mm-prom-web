@@ -1,0 +1,18 @@
+title = "gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Заглушки и примеры API в документации"
+paths = [
+  '''(^|/)(node_modules|dist|\.astro|\.next|test-results|playwright-report|coverage)(/|$)''',
+  '''(^|/)docs/libs/docker-staticmaps/administration-guide/configuration\.md$''',
+]
+regexes = [
+  '''<REPLACE_WITH_NEW_REESTR_API_TOKEN>''',
+  '''<ROBOKASSA_JWT>''',
+  '''<ROBOKASSA_OP_KEY>''',
+  '''<YANDEX_MAPS_API_KEY>''',
+  '''your_api_key_here''',
+]

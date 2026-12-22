@@ -50,7 +50,7 @@ CR задаёт минимальный состав страницы: первы
 | `astro.config.mjs` | `site` из env, `trailingSlash: 'always'`, `build.format: 'directory'`, `compressHTML: false`, `prefetch: true`, sitemap |
 | `src/pages/404.astro` | есть, `noindex` — целевая страница 404 для неизвестных `/obekt/<id>/` уже существует, менять её не нужно |
 | Форма №34 | inline-паттерн на главной и «Атласе» (`data-b24-form="inline/34/0ph3wy"`, `loader_34.js`); click-механика (`click/34/…`) в проекте не подтверждена — CR просит проверить её в этой спеке |
-| Ключи Яндекс.Карт | общий `2ae53810-6967-43df-9165-4003eeb71cbf` (14 карт объектов), офисный брендбуков `5971e07b-…`; ключи не меняются |
+| Ключи Яндекс.Карт | общий `<YANDEX_MAPS_API_KEY>` (14 карт объектов), офисный брендбуков `5971e07b-…`; ключи не меняются |
 | Паттерн вёрстки страниц | inline `<style is:inline>` + `is:inline` скрипты в самой странице, данные через `define:vars`, общие ассеты из `public/assets/` (`defer`, cache-busting `?v=`) |
 
 ## 3. Целевой контракт маршрута
@@ -308,7 +308,7 @@ DOM-якоря B2 (grep):
 
 - `src/pages/obekt/[id].astro`: `#gallery`, `gallery-thumb`, `aria-pressed`,
   `images`, `media`/`caption`, `img-placeholder`, `#location`,
-  `obj-map-canvas`, `ymaps`, `2ae53810-6967-43df-9165-4003eeb71cbf`,
+  `obj-map-canvas`, `ymaps`, `<YANDEX_MAPS_API_KEY>`,
   `#similar`, `ObjectCard`, `/katalog/`;
 - поведение: превью переключают главное фото; карта инициализируется при
   появлении секции; похожие = 2 карточки без самого объекта.

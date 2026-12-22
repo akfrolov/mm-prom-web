@@ -58,7 +58,7 @@ B1/B2 — довести разметку/стили/скрипты страни
   - `.sq-float*` — мёртвый CSS (разметки нет; глобальная чистка `sq-float--3`
     — фича `site-pages`, imp-pages).
 - Tail (идентичен в обеих, diff пуст; атлас 727–884, аврора 670–828):
-  1. Яндекс.Карты API 2.1 `id="mmprom-yamap-api-js"`, ключ **`5971e07b-34fb-45e3-9d72-1be19c9ef821`**
+  1. Яндекс.Карты API 2.1 `id="mmprom-yamap-api-js"`, ключ **`<YANDEX_MAPS_API_KEY>`**
      (второй ключ проекта, «брендбук-ключ» по REGRESSION.md), `lang=ru_RU`,
      подключение без ленивости.
   2. Один IIFE ~154 строки — копия каркасного скрипта страниц: `js`-класс;
@@ -171,7 +171,7 @@ __scale`, `mp-lightbox`, `ymap-label(-__dot/__body, --main)`, `b-map-sec*`,
   `b-flow2`-заполнение (аврора), мегаменю/бургер/моб-аккордеоны. Счётчиков
   `[data-count]`, звука видео и конвейера у эталона нет (в Astro-версии
   каркасная механика шапки дублирует `BaseLayout`/site-shell).
-- Объектная карта: ключ **`2ae53810-6967-43df-9165-4003eeb71cbf`** (общий —
+- Объектная карта: ключ **`<YANDEX_MAPS_API_KEY>`** (общий —
   как у каталога/услуг, НЕ брендбук-ключ), лениво через
   `IntersectionObserver(rootMargin: 250px)`, `ymaps.ready`, метки через
   `ymaps.templateLayoutFactory` + `iconShape` Rectangle, `setBounds`
