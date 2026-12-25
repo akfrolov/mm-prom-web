@@ -180,6 +180,8 @@
 .pd-consent__close{flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-sm);background:transparent;color:#fff;cursor:pointer;transition:background .18s ease}
 .pd-consent__close:hover{background:rgba(255,255,255,.14)}
 .pd-consent__close:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pd-consent__close--label{flex:0 0 auto;width:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
+.pd-consent__close-label{font:inherit;font-weight:700;font-size:var(--fs-small);line-height:1;white-space:nowrap}
 .pd-consent__min-text{display:none;flex:1 1 auto;min-width:0;margin:0;font-size:var(--fs-small);line-height:1.3;color:rgba(255,255,255,.86);align-items:center;gap:16px}
 .pd-consent__min-text a{flex:0 1 auto;min-width:0;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 .pd-consent__min-link-mid,.pd-consent__min-link-sm{display:none;white-space:nowrap}
@@ -221,6 +223,15 @@
 .mm-map-gate__btn:hover{background:var(--purple-dark)}
 .mm-map-gate__btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .mm-map-gate__note{margin:0;max-width:34ch}
+
+/* ── Заглушка inline-формы Bitrix24 до явного клика ───────────────────── */
+.b24-form-gate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 18px;border:1px dashed var(--border);border-radius:var(--radius);background:var(--surface);text-align:center;font-family:var(--font);color:var(--text-muted);font-size:var(--fs-small);line-height:1.5}
+.b24-form-gate__btn{min-height:44px;padding:10px 22px;border:0;border-radius:var(--radius-sm);background:var(--purple);color:#fff;font:inherit;font-weight:700;cursor:pointer;transition:background .18s ease}
+.b24-form-gate__btn:hover{background:var(--purple-dark)}
+.b24-form-gate__btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.b24-form-gate__note{margin:0;max-width:34ch}
+.b24-form-status{position:fixed;left:16px;right:16px;bottom:calc(16px + var(--pd-consent-h,0px));z-index:60;max-width:420px;margin:0 auto;padding:12px 16px;border-radius:var(--radius-sm);background:var(--navy);color:#fff;font-family:var(--font);font-size:var(--fs-small);line-height:1.45;box-shadow:var(--shadow)}
+.b24-form-status[hidden]{display:none}
 
 /* ── Блок отзыва согласия на страницах документов ─────────────────────── */
 .pd-withdraw__btn[hidden]{display:none}
