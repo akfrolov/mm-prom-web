@@ -25,13 +25,14 @@ const site = Astro.site ?? new URL('https://mm-prom.ru');
 const { Content } = await render(article);
 const { title: articleTitle, lead, date, category, source, coverPosition, coverFit } = article.data;
 const cover = article.data.cover as ImageMetadata;
+const coverVertical = cover.height > cover.width;
 const categoryLabel = articleCategoryLabel(category);
 const pageTitle = `${articleTitle} — публикации ГК «ММ ПРОМ»`;
 const minutes = readingMinutes(article.body);
 
 // Astro Images API: обложка отдаётся адаптивными WebP-вариантами, а для OG
 // генерируется отдельный JPEG 1200×630 (соцсети не любят WebP/Avif).
-const coverWidths = [480, 640, 960, 1280].filter((width) => width <= cover.width);
+const coverWidths = [480, 640, 960].filter((width) => width <= cover.width);
 if (!coverWidths.length) coverWidths.push(cover.width);
 const ogCover = await getImage({
   src: cover,
@@ -63,8 +64,9 @@ const ogCover = await getImage({
        Общие блоки (container, b-cta, кнопки, крошки) — base.css/blocks.css. ═══ */
 
     /* ── Шапка статьи: h1, лид, мета (дата, время чтения) ──────────────── */
+    :root{--article-col:76ch}
     .b-article-head{padding:clamp(16px,3vw,32px) 0 0}
-    .article-head__inner{max-width:76ch}
+    .article-head__inner{max-width:var(--article-col);margin-inline:auto}
     .article-head__tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
     .tag{display:inline-flex;align-items:center;min-height:24px;padding:2px 10px;border-radius:999px;background:rgba(90,57,148,.08);color:var(--purple);font-size:var(--fs-small);font-weight:600}
     .tag--cases{background:rgba(201,150,15,.14);color:var(--gold-deep)}
@@ -75,24 +77,26 @@ const ogCover = await getImage({
     .article-meta__item{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-small);color:var(--text-muted)}
     .article-meta__item .material-symbols-outlined{font-size:18px;color:var(--purple)}
 
-    /* ── Обложка: 16:9, на десктопе 21:9 (по макету) ───────────────────── */
-    .article-cover{margin:0 0 clamp(20px,3vw,32px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+    /* ── Обложка: ширина текстовой колонки, 16:9 ────────────────────────── */
+    .article-cover{max-width:var(--article-col);margin:0 auto clamp(20px,3vw,32px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
     .article-cover img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
     /* Кадрирование обложки из frontmatter: top — для фото с людьми,
-       чтобы на 21:9 не срезать лица сверху. */
+       чтобы не срезать лица сверху. */
     .article-cover--top img{object-position:center top}
     .article-cover--bottom img{object-position:center bottom}
-    @media (min-width:1024px){
-      .article-cover img{aspect-ratio:21/9}
-    }
     /* Обложка-скриншот (coverFit: contain): во всю ширину, без кропа —
        высота по пропорциям изображения, чтобы был виден весь текст.
-       Правило идёт после @media: специфичность равна .article-cover img. */
+       Правило идёт после .article-cover img: специфичность равна. */
     .article-cover--contain img{height:auto;aspect-ratio:auto;object-fit:contain}
+    /* Вертикальная обложка (height > width): рамка по изображению, без кропа
+       и растяжения на всю колонку; высота ограничена экраном.
+       Правила идут после --contain и @media, чтобы перекрыть их. */
+    .article-cover--vertical{width:fit-content;max-width:100%;margin-inline:auto}
+    .article-cover--vertical img{width:auto;height:auto;max-width:100%;max-height:75vh;max-height:min(75svh,680px);aspect-ratio:auto;object-fit:contain}
 
-    /* ── Тело статьи: максимум 76ch ────────────────────────────────────── */
+    /* ── Тело статьи: ширина текстовой колонки ───────────────────────────── */
     .b-article{padding:clamp(28px,4vw,48px) 0 clamp(16px,2vw,24px)}
-    .article-body{max-width:76ch;margin:0 auto}
+    .article-body{max-width:var(--article-col);margin:0 auto}
     .article-body p{margin:0 0 1.15em}
     .article-body ul{margin:0 0 1.15em;padding-left:20px}
     .article-body li{margin:.35em 0}
@@ -105,7 +109,8 @@ const ogCover = await getImage({
     .article-figure{margin:1.6em 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
     .article-figure img{display:block;width:100%;height:auto}
     .article-figure figcaption{padding:10px 16px;font-size:var(--fs-small);color:var(--text-muted)}
-    .article-figure--portrait{max-width:520px;margin-left:auto;margin-right:auto}
+    .article-figure--portrait{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
+    .article-figure--portrait img{width:auto;max-height:min(75vh,640px);max-height:min(75svh,640px);margin-inline:auto}
 
     /* ── Первоисточник (стиль article-note макета) ─────────────────────── */
     .article-note{display:flex;align-items:flex-start;gap:8px;margin:28px 0 0;padding:12px 16px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);font-size:var(--fs-small);color:var(--text-muted)}
@@ -155,11 +160,11 @@ const ogCover = await getImage({
             <span class="article-meta__item"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>{minutes} мин чтения</span>
           </div>
         </div>
-        <figure class:list={["article-cover", coverPosition && `article-cover--${coverPosition}`, coverFit === "contain" && "article-cover--contain"]}>
+        <figure class:list={["article-cover", coverPosition && `article-cover--${coverPosition}`, coverFit === "contain" && "article-cover--contain", coverVertical && "article-cover--vertical"]}>
           <Image
             src={cover}
             widths={coverWidths}
-            sizes="(max-width: 1023px) 100vw, 1200px"
+            sizes="(max-width: 760px) 100vw, 680px"
             alt={`Обложка: ${articleTitle}`}
             loading="eager"
             fetchpriority="high"
