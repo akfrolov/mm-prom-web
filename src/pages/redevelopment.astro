@@ -11,7 +11,7 @@ import { serviceBySlug } from '../data/services';
 const site = Astro.site ?? new URL('https://mm-prom.ru');
 const schema = serviceNode(site, serviceBySlug['redevelopment']);
 ---
-<BaseLayout title="Редевелопмент — ГК «ММ ПРОМ»" description="Редевелопмент от ГК «ММ ПРОМ»: реконструкция и реновация существующих зданий. Технический аудит конструкций, проект модернизации и строительно-монтажные работы. Превращаем устаревшие советские заводы и административные корпуса в современные производственные зоны, технопарки и индустриальные объекты." jsonLd={schema}>
+<BaseLayout title="Редевелопмент промышленной и коммерческой недвижимости в Санкт-Петербурге — заводы, здания и территории" description="Сравним реконструкцию с новым строительством по затратам и окупаемости. Посмотрите примеры обновления производственного комплекса и технопарка «Антарес»." jsonLd={schema}>
   <Fragment slot="head">
     <link rel="stylesheet" href="/assets/project-card.css?v=1">
     <style is:inline>
@@ -540,7 +540,7 @@ const schema = serviceNode(site, serviceBySlug['redevelopment']);
     <div class="container b-hero__inner">
       <div class="b-hero__content">
         <p class="b-hero__eyebrow">Услуга · Редевелопмент</p>
-        <h1>Редевелопмент</h1>
+        <h1>Редевелопмент промышленных объектов <span class="accent">под ключ</span></h1>
         <p class="b-hero__lead">Реконструкция и реновация существующих зданий. Проводим технический аудит конструкций, разрабатываем проект модернизации и выполняем строительно-монтажные работы. Превращаем устаревшие советские заводы и административные корпуса в современные промышленные зоны или многофункциональные комплексы.</p>
         <div class="b-hero__actions">
           <SiteButton variant="gold" b24="offer">Обсудить проект</SiteButton>

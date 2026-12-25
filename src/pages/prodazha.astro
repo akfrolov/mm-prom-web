@@ -16,7 +16,7 @@ const mapObjects = objects.map(({ id, data }) => ({ id, title: data.title, coord
 const site = Astro.site ?? new URL('https://mm-prom.ru');
 const schema = serviceNode(site, serviceBySlug['prodazha']);
 ---
-<BaseLayout title="Продажа промышленной недвижимости — ГК «ММ ПРОМ»" description="Подберем покупателя на ваш объект или найдем площадку для развития вашего производства или инвестиций." jsonLd={schema}>
+<BaseLayout title="Продажа промышленной недвижимости в Санкт-Петербурге — купить производственное здание, помещение или цех" description="Подберём площадку под производство, проверим документы и техническое состояние объекта. Собственникам поможем оценить стоимость недвижимости и найти покупателя." jsonLd={schema}>
   <Fragment slot="head">
   <link rel="stylesheet" href="/assets/object-card.css?v=7">
     <style is:inline>
@@ -520,7 +520,7 @@ const schema = serviceNode(site, serviceBySlug['prodazha']);
     <div class="container b-hero__inner">
       <div class="b-hero__content">
         <p class="b-hero__eyebrow">Услуга · Продажа недвижимости</p>
-        <h1>Продажа <span class="accent">промышленной</span> недвижимости</h1>
+        <h1>Покупка и продажа <span class="accent">производственных помещений</span> и промышленных зданий</h1>
         <p class="b-hero__lead">Подберем покупателя на ваш объект или найдем площадку для развития вашего производства или инвестиций.</p>
         <div class="b-hero__actions">
           <SiteButton variant="gold" b24="offer">Обсудить проект</SiteButton>

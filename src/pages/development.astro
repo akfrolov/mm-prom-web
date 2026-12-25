@@ -13,7 +13,7 @@ import { serviceBySlug } from '../data/services';
 const site = Astro.site ?? new URL('https://mm-prom.ru');
 const schema = serviceNode(site, serviceBySlug['development']);
 ---
-<BaseLayout title="Построим завод или промышленный комплекс под ключ — ГК «ММ ПРОМ»" description="Девелопмент под ключ от ГК «ММ ПРОМ»: построим завод или промышленный комплекс — от подбора участка и технического задания до ввода в эксплуатацию и запуска." jsonLd={schema}>
+<BaseLayout title="Строительство промышленных объектов под ключ в Санкт-Петербурге — заводы и производственные здания" description="ГК «ММ ПРОМ» подберёт участок и рассчитает стоимость строительства завода или фабрики. Организуем проектирование, монтаж, подключение сетей и ввод в эксплуатацию." jsonLd={schema}>
   <Fragment slot="head">
     <link rel="stylesheet" href="/assets/project-card.css?v=1">
     <style is:inline>
@@ -559,7 +559,7 @@ const schema = serviceNode(site, serviceBySlug['development']);
     <div class="container b-hero__inner">
       <div class="b-hero__content">
         <p class="b-hero__eyebrow">Услуга · Девелопмент под ключ</p>
-        <h1>Построим завод или промышленный комплекс <span class="accent">под ключ</span></h1>
+        <h1>Промышленный девелопмент и строительство заводов <span class="accent">под ключ</span></h1>
         <div class="b-hero__actions">
           <SiteButton variant="gold" b24="offer">Обсудить проект</SiteButton>
         </div>

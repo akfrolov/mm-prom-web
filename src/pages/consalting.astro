@@ -11,7 +11,7 @@ import { serviceBySlug } from '../data/services';
 const site = Astro.site ?? new URL('https://mm-prom.ru');
 const schema = serviceNode(site, serviceBySlug['consalting']);
 ---
-<BaseLayout title="Консалтинг по промышленной недвижимости — ГК «ММ ПРОМ»" description="Консалтинг по промышленной недвижимости ГК «ММ ПРОМ»: аудит объектов, техническое задание, финансовая модель и дорожная карта проекта." jsonLd={schema}>
+<BaseLayout title="Промышленный консалтинг в Санкт-Петербурге — анализ и оценка производственной недвижимости" description="Оценим потенциал здания или территории. Сравним затраты на покупку, строительство и редевелопмент, подготовим техническое задание и финансовую модель проекта." jsonLd={schema}>
   <Fragment slot="head">
     <style is:inline>
     /* ═══════════════════════════════════════════════════════════════════════
@@ -555,7 +555,7 @@ const schema = serviceNode(site, serviceBySlug['consalting']);
     <div class="container b-hero__inner">
       <div class="b-hero__content">
         <p class="b-hero__eyebrow">Услуга · Консалтинг</p>
-        <h1>Консалтинг по промышленной <span class="accent">недвижимости</span></h1>
+        <h1>Консалтинг по <span class="accent">промышленной недвижимости</span> и редевелопменту</h1>
         <p class="b-hero__lead">Не знаете, с чего начать проект — превращаем задачу в понятный и безопасный план: аудит, техническое задание, финансовая модель и дорожная карта.</p>
         <div class="b-hero__actions">
           <SiteButton variant="gold" b24="offer">Обсудить проект</SiteButton>

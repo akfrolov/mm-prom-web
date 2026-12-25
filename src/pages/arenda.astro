@@ -16,7 +16,7 @@ const mapObjects = objects.map(({ id, data }) => ({ id, title: data.title, coord
 const site = Astro.site ?? new URL('https://mm-prom.ru');
 const schema = serviceNode(site, serviceBySlug['arenda']);
 ---
-<BaseLayout title="Аренда промышленной недвижимости — ГК «ММ ПРОМ»" description="Сдадим ваш объект надежным арендаторам или найдем готовую площадку для запуска вашего предприятия." jsonLd={schema}>
+<BaseLayout title="Аренда производственных помещений в Санкт-Петербурге и Ленобласти — снять или сдать цех, здание, завод" description="Подберём площадь под производство с нужной мощностью и удобными подъездами. Сравним ставки долгосрочной аренды, а собственникам поможем найти арендаторов." jsonLd={schema}>
   <Fragment slot="head">
   <link rel="stylesheet" href="/assets/object-card.css?v=7">
     <style is:inline>
@@ -503,7 +503,7 @@ const schema = serviceNode(site, serviceBySlug['arenda']);
     <div class="container b-hero__inner">
       <div class="b-hero__content">
         <p class="b-hero__eyebrow">Услуга · Аренда недвижимости</p>
-        <h1>Аренда <span class="accent">промышленной</span> недвижимости</h1>
+        <h1>Аренда <span class="accent">производственных помещений</span>, цехов и зданий</h1>
         <p class="b-hero__lead">Сдадим ваш объект надежным арендаторам или найдем готовую площадку для запуска вашего предприятия.</p>
         <p class="b-hero__lead">ГК «ММ ПРОМ» сопровождает сделки аренды промышленной недвижимости. Мы знаем, что для владельца важно сохранить актив и получать стабильный доход, а для арендатора — быстро запустить процессы без риска внезапного расторжения договора.</p>
         <div class="b-hero__actions">

@@ -11,7 +11,7 @@ import { serviceBySlug } from '../data/services';
 const site = Astro.site ?? new URL('https://mm-prom.ru');
 const schema = serviceNode(site, serviceBySlug['stroitelstvo']);
 ---
-<BaseLayout title="Строительство — ГК «ММ ПРОМ»" description="Строительство промышленных объектов от ГК «ММ ПРОМ»: реализуем проекты любой сложности по проектной документации, строительным нормам и утверждённому бюджету. Фиксированная финальная цена, контроль качества материалов и сроков. Запросите смету вашего будущего объекта." jsonLd={schema}>
+<BaseLayout title="Стоимость строительства промышленных зданий и сооружений под ключ в Санкт-Петербурге" description="От чего зависит цена строительства производственного помещения? Пришлите площадь, высоту и требования к сетям для расчёта стоимости здания и отдельных работ." jsonLd={schema}>
   <Fragment slot="head">
     <link rel="stylesheet" href="/assets/project-card.css?v=1">
     <style is:inline>
@@ -539,7 +539,7 @@ const schema = serviceNode(site, serviceBySlug['stroitelstvo']);
     <div class="container b-hero__inner">
       <div class="b-hero__content">
         <p class="b-hero__eyebrow">Услуга · Строительство</p>
-        <h1>Строительство</h1>
+        <h1>Цены на <span class="accent">строительство</span> производственных зданий и помещений</h1>
         <p class="b-hero__lead">Берём на себя управление стройкой: от внесения изменений в проектную документацию и получения положительного заключения экспертизы до завершения строительных работ, технологического присоединения и полного пакета документации для ввода в эксплуатацию.</p>
         <div class="b-hero__actions">
           <SiteButton variant="gold" b24="offer">Обсудить проект</SiteButton>

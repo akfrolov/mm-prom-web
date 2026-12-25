@@ -121,6 +121,15 @@ const objects = defineCollection({
   loader: glob({ base: './src/content/objects', pattern: '**/*.json' }),
   schema: z.object({
     title: z.string(),
+    // SEO-переопределения страницы объекта (title/description/h1) из SEO-таблицы.
+    // Если блок не задан — заголовок/описание собираются как раньше (hero/desc).
+    seo: z
+      .object({
+        title: z.string(),
+        description: z.string(),
+        h1: z.string(),
+      })
+      .optional(),
     type: z.enum(['park', 'warehouse', 'storage', 'production', 'land']),
     typeLabel: z.string(),
     deal: z.array(z.string()),

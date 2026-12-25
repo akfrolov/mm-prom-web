@@ -13,7 +13,7 @@ const mapObjects = objects.map(({ id, data }) => ({ id, title: data.title, coord
 const site = Astro.site ?? new URL('https://mm-prom.ru');
 const schema = serviceNode(site, serviceBySlug['trade-in']);
 ---
-<BaseLayout title="Трейд-ин / Срочный выкуп — ГК «ММ ПРОМ»" description="Трейд-ин и срочный выкуп от ГК «ММ ПРОМ»: принимаем ваш актив — здание, земельный участок или оборудование — и зачитываем его стоимость при приобретении нового объекта. Справедливая зачётная стоимость, синхронизация сделки, расчёт сразу после сделки." jsonLd={schema}>
+<BaseLayout title="Трейд-ин земельных участков, промышленной и коммерческой недвижимости в Санкт-Петербурге" description="Как обменять участок или здание на новую площадку? Оценим ваш актив, предложим варианты зачёта его стоимости при покупке или аренде и согласуем сроки переезда." jsonLd={schema}>
   <Fragment slot="head">
     <style is:inline>
     /* ═══════════════════════════════════════════════════════════════════════
@@ -556,7 +556,7 @@ const schema = serviceNode(site, serviceBySlug['trade-in']);
     <div class="container b-hero__inner">
       <div class="b-hero__content">
         <p class="b-hero__eyebrow">Услуга · Трейд-ин / Срочный выкуп</p>
-        <h1>Трейд-ин / Срочный <span class="accent">выкуп</span></h1>
+        <h1>Трейд-ин <span class="accent">промышленной недвижимости</span> и земельных участков</h1>
         <p class="b-hero__lead">Принимаем ваш актив — здание, земельный участок или оборудование — и зачитываем его стоимость при приобретении нового объекта. Вам не придётся тратить время на поиск покупателя, торги и согласование условий: мы берём эти задачи на себя. Варианты обмена гибкие.</p>
         <div class="b-hero__actions">
           <SiteButton variant="gold" b24="offer">Обсудить проект</SiteButton>

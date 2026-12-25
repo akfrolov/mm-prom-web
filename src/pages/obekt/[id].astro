@@ -61,6 +61,8 @@ const d = obj.data;
 const showHeadAddress = d.group === 'external';
 
 const heroTitle = d.hero?.title ?? d.title;
+// H1 страницы: SEO-переопределение из таблицы (seo.h1), иначе заголовок первого экрана.
+const pageH1 = d.seo?.h1 ?? heroTitle;
 const heroFit = d.hero?.fit ?? 'cover';
 const heroText = d.hero?.text;
 const heroParagraphs = heroText ? heroText.split(/\n\s*\n/).filter(Boolean) : [];
@@ -94,8 +96,8 @@ const mainImage = photoList[0] ?? '';
 const isMultiGallery = photoList.length > 1;
 // OG-изображение объекта — первое фото галереи, иначе фото карточки (§3.2).
 const ogImage = gallery[0] ?? d.image ?? undefined;
-const pageTitle = `${d.title} — карточка объекта — ГК «ММ ПРОМ»`;
-const pageDescription = (d.hero?.description ?? heroText ?? d.desc).replace(/\s+/g, ' ').trim();
+const pageTitle = d.seo?.title ?? `${d.title} — карточка объекта — ГК «ММ ПРОМ»`;
+const pageDescription = (d.seo?.description ?? d.hero?.description ?? heroText ?? d.desc).replace(/\s+/g, ' ').trim();
 // Ключевые параметры: площадь выводится одной плиткой, поэтому строка specs
 // с площадью («Общая площадь»/«Площадь»/«Площадь участка»…) не дублируется.
 // Если в ней есть уточнение («16 000 м², вакантно от 877 м²»), оно становится
@@ -412,7 +414,7 @@ const schemaNodes = realEstateNodes(siteUrl, obj, ogImageUrl);
           {d.deal.map((label) => <span class={`badge badge--deal-${label === 'Аренда' ? 'rent' : 'sale'}`}>{label}</span>)}
           {d.busy && <span class="badge badge--busy">Нет площадей</span>}
         </div>
-        <h1>{heroTitle}</h1>
+        <h1>{pageH1}</h1>
         {showHeadAddress && <p class="obj-head__meta">{d.address} · {d.district}</p>}
         {descParagraphs.map((paragraph) => <p class="obj-head__desc">{paragraph}</p>)}
       </section>
