@@ -244,10 +244,16 @@ const articles = defineCollection({
     z.object({
       title: z.string(),
       lead: z.string(),
-      date: z.string().optional(),
+      // Sveltia пишет дату без кавычек (YAML-дата → Date), существующие
+      // статьи — строкой. Оба варианта приводим к YYYY-MM-DD.
+      date: z
+        .union([z.string(), z.date()])
+        .transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v))
+        .optional(),
       category: z.enum(['media', 'cases', 'analytics', 'guides', 'news']),
       source: z.object({ label: z.string(), url: z.string() }).optional(),
       cover: image(),
+      coverAlt: z.string().optional(),
       // Кадрирование обложки: «top» для фото с людьми и скриншотов публикаций,
       // чтобы кроп не срезал лица и заголовок сверху; по умолчанию — по центру.
       coverPosition: z.enum(['top', 'center', 'bottom']).optional(),
@@ -256,6 +262,17 @@ const articles = defineCollection({
       // (для скриншотов публикаций, где важен весь текст и элементы).
       // В ленте /blog/ обложки всегда заполняют карточку (object-fit: cover).
       coverFit: z.enum(['cover', 'contain']).optional(),
+      // SEO-блок (Sveltia widget: seo). Пустые ключи не пишутся; при отсутствии
+      // блока страница собирает title/description/OG как раньше.
+      seo: z
+        .object({
+          metaTitle: z.string().optional(),
+          metaDescription: z.string().optional(),
+          canonical: z.string().optional(),
+          ogImage: image().optional(),
+          noindex: z.boolean().optional(),
+        })
+        .optional(),
     }),
 });
 

@@ -23,11 +23,13 @@ interface Props {
 const { article } = Astro.props;
 const site = Astro.site ?? new URL('https://mm-prom.ru');
 const { Content } = await render(article);
-const { title: articleTitle, lead, date, category, source, coverPosition, coverFit } = article.data;
+const { title: articleTitle, lead, date, category, source, coverPosition, coverFit, coverAlt, seo } = article.data;
 const cover = article.data.cover as ImageMetadata;
 const coverVertical = cover.height > cover.width;
 const categoryLabel = articleCategoryLabel(category);
-const pageTitle = `${articleTitle} — публикации ГК «ММ ПРОМ»`;
+const pageTitle = seo?.metaTitle || `${articleTitle} — публикации ГК «ММ ПРОМ»`;
+const metaDescription = seo?.metaDescription || lead;
+const canonicalUrl = seo?.canonical ? new URL(seo.canonical, site).href : Astro.url.href;
 const minutes = readingMinutes(article.body);
 
 // Astro Images API: обложка отдаётся адаптивными WebP-вариантами, а для OG
@@ -41,20 +43,33 @@ const ogCover = await getImage({
   fit: 'cover',
   format: 'jpg',
 });
+const ogImageSrc = seo?.ogImage
+  ? (
+      await getImage({
+        src: seo.ogImage as ImageMetadata,
+        width: 1200,
+        height: 630,
+        fit: 'cover',
+        format: 'jpg',
+      })
+    ).src
+  : ogCover.src;
 ---
 
 <BaseLayout
   title={pageTitle}
-  description={lead}
+  description={metaDescription}
   ogType="article"
-  ogImage={ogCover.src}
+  ogImage={ogImageSrc}
+  canonical={seo?.canonical || undefined}
+  noindex={seo?.noindex ?? false}
   jsonLd={blogPostingNode(site, {
     title: articleTitle,
     lead,
     date,
     categoryLabel,
-    imageUrl: new URL(ogCover.src, site).href,
-    url: Astro.url.href,
+    imageUrl: new URL(ogImageSrc, site).href,
+    url: canonicalUrl,
   })}
 >
   <Fragment slot="head">
@@ -165,7 +180,7 @@ const ogCover = await getImage({
             src={cover}
             widths={coverWidths}
             sizes="(max-width: 760px) 100vw, 680px"
-            alt={`Обложка: ${articleTitle}`}
+            alt={coverAlt || `Обложка: ${articleTitle}`}
             loading="eager"
             fetchpriority="high"
           />

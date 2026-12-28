@@ -20,7 +20,11 @@ export default defineConfig({
   redirects: {
     '/investcomp/': '/investoram/',
   },
-  integrations: [sitemap({ filter: (page) => !page.includes('/investcomp/') }), flattenSitemap(), mdx()],
+  integrations: [
+    sitemap({ filter: (page) => !page.includes('/investcomp/') && !page.includes('/admin/') }),
+    flattenSitemap(),
+    mdx(),
+  ],
   fonts: [
     {
       provider: fontProviders.google(),

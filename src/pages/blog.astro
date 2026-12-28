@@ -18,6 +18,7 @@ const articles = (await getCollection('articles'))
     category: entry.data.category,
     categoryLabel: articleCategoryLabel(entry.data.category),
     cover: entry.data.cover as ImageMetadata,
+    coverAlt: entry.data.coverAlt,
     coverPosition: entry.data.coverPosition,
     minutes: readingMinutes(entry.body),
   }))
@@ -178,7 +179,7 @@ const categories = ARTICLE_CATEGORIES.filter((category) => category.tab);
                 src={article.cover}
                 widths={[400, 640, 960]}
                 sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
-                alt={`Обложка: ${article.title}`}
+                alt={article.coverAlt || `Обложка: ${article.title}`}
               />
               <span class:list={["post-card__badge", `post-card__badge--${article.category}`]}>{article.categoryLabel}</span>
             </div>
