@@ -1,17 +1,21 @@
-# Деплой прода на GitHub Pages (mm-prom.ru).
+# Прод-сборка на GitHub Pages — только вручную, для переезда с tessa по обмену
+# доменами (план news-cms, «Откат и авария», п. 5).
 #
-# Домен — mm-prom.ru: apex A-записи на IP GitHub Pages, CNAME в корне репо и в
-# public/ попадает в dist/. Сайт собирается без `base` (все ссылки/ассеты
-# корневые), поэтому проектный URL https://<owner>.github.io/<repo>/ не работает.
-# Переменная репозитория ASTRO_SITE переопределяет домен сборки.
+# Сайт GitHub Pages занят предпросмотром черновиков (preview.mm-prom.ru,
+# .github/workflows/draft.yml), поэтому автоматический запуск по push в main
+# отключён. Прод обслуживает tessa (deploy-prod.yml); GitHub Pages — резерв
+# только на время аварии.
+#
+# При публикации через Actions файл CNAME в артефакте игнорируется: домен
+# задаётся в настройках Pages (Settings → Pages → Custom domain). Сайт
+# собирается без `base` (все ссылки/ассеты корневые). Переменная репозитория
+# ASTRO_SITE переопределяет домен сборки.
 # Яндекс.Карты: mm-prom.ru + www + localhost добавить в allowed-domains ОБОИХ
 # ключей (ограничения применяются ~15 минут).
 
-name: Deploy production to GitHub Pages
+name: Прод на GitHub Pages (вручную — переезд с tessa)
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

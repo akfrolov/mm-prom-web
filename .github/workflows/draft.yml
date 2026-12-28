@@ -1,0 +1,39 @@
+name: "Черновик: сборка и предпросмотр"
+on:
+  pull_request:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+env:
+  MMPROM_ENV: staging             # noindex, без Метрики
+  ASTRO_SITE: https://preview.mm-prom.ru
+jobs:
+  build:
+    name: Сборка сайта            # обязательная проверка для слияния в main
+    runs-on: ubuntu-latest
+    concurrency:
+      group: draft-build-${{ github.event.pull_request.number }}
+      cancel-in-progress: true    # устаревшая сборка того же PR не нужна
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: dist }
+  deploy:
+    name: Предпросмотр
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: draft-preview         # сайт Pages один — публикации по очереди
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
