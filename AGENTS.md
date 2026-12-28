@@ -4,13 +4,16 @@
 
 Сайт ГК «ММ ПРОМ» (промышленная недвижимость): услуги, каталог объектов,
 роли аудиторий, брендбуки объектов. Стек: **Astro 7 (static)** + ванильные
-CSS/JS; данные объектов — content collection; Яндекс.Карты JS API (два ключа);
-шрифты Inter/Manrope и сабсет Material Symbols — self-host (Astro Fonts API). История миграции с чистого HTML:
+CSS/JS; данные объектов — content collection; админка новостей — **Sveltia CMS**
+(`public/admin/`, вход по токену GitHub, публикация через PR); Яндекс.Карты JS
+API (два ключа); шрифты Inter/Manrope и сабсет Material Symbols — self-host
+(Astro Fonts API). История миграции с чистого HTML:
 `docs/change-requests/CR-2026-001-astro-migration.md`.
 
 Требование «работает по file://» снято решением владельца: разработка через
-`astro dev`/`preview`, деплой — статика из `dist/` (staging GitHub Pages,
-prod — Beget/mm-prom.ru, замена WordPress — gated, см. DEPLOY-раздел).
+`astro dev`/`preview`, деплой — статика из `dist/` (прод — автодеплой на tessa
+из GitHub Actions; предпросмотр черновиков — GitHub Pages `preview.mm-prom.ru`,
+см. «Деплой»).
 
 ## Команды
 
@@ -22,7 +25,7 @@ prod — Beget/mm-prom.ru, замена WordPress — gated, см. DEPLOY-раз
 | Локальный просмотр сборки | `npm run preview` (http://localhost:4321) |
 | Проверка типов | `npx astro check` |
 | Проверка страниц | Playwright по `astro preview` — `skill('webapp-testing')` |
-| Деплой прода | `tessa-infra/kamal deploy -c config/deploy.yml` |
+| Деплой прода | автодеплой из GitHub Actions (`.github/workflows/deploy-prod.yml`); локально — только аварийно: `tessa-infra/kamal deploy -c config/deploy.yml` |
 
 Сборка окружений: прод (дефолт) — canonical/OG + Метрика №109764749 + robots с
 Sitemap; staging (`MMPROM_ENV=staging`, `ASTRO_SITE=<staging>`) — noindex, без
@@ -33,7 +36,10 @@ Sitemap; staging (`MMPROM_ENV=staging`, `ASTRO_SITE=<staging>`) — noindex, б�
 1. Страницы = `src/pages/<slug>.astro` на `BaseLayout` (шапка/подвал/head/SEO
    живут в `src/layouts/BaseLayout.astro` — ЕДИНСТВО изменения: правка шапки
    один раз, grep-контроль не нужен). Стили и скрипты страницы — inline
-   (`is:inline`) в самой странице; общий CSS — в `src/styles/` (в проде —
+   (`is:inline`) в самой странице; общие блоки страниц лежат в `src/styles/*.css`
+   и встраиваются в страницу через `?raw` (`<style is:inline set:html={css}>`),
+   чтобы те же файлы брал предпросмотр CMS (карточка и статья —
+   `post-card.css`, `article.css`); общий CSS сайта — в `src/styles/` (в проде —
    бандл `common.css` одним запросом, в dev — inline через `?raw`), общий JS —
    в `public/assets/`.
 2. Каноническая таблица URL — источник правды маршрутов
@@ -60,6 +66,10 @@ Sitemap; staging (`MMPROM_ENV=staging`, `ASTRO_SITE=<staging>`) — noindex, б�
    предназначенные файлы (без секретов, `.kilo/` и прочего мусора),
    сообщение в стиле репозитория. Исключение — только явный запрет
    владельца на коммит.
+9. Схему `public/admin/config.yml` менять вместе с `src/content.config.ts`:
+   поля, типы и значения enum в обоих файлах совпадают. При правке
+   `public/admin/cms.js` поднимать `?v=` у его подключения в
+   `public/admin/index.html`.
 
 ## Принципы
 
@@ -144,11 +154,15 @@ main; untracked туда не попадают); `.kilo/` (планы/stейт) 
 | `src/content/objects/<id>.json` | Данные 27 объектов (id = имя файла; поля id в JSON нет) |
 | `src/content.config.ts` | zod-схема коллекции objects |
 | `src/pages/robots.txt.ts` | robots с env-разводкой (Sitemap — только прод) |
-| `src/styles/` | Общий CSS: `base.css`, `blocks.css`, `site-anim.css` (бандл `common.css`), `hero.css`, `site-mobile.css` (inline после `slot=head`) |
+| `src/pages/admin/preview.css.ts` | Эндпоинт `/admin/preview.css`: CSS шрифтов Astro + файлы стилей для фрейма предпросмотра CMS |
+| `src/styles/` | Общий CSS: `base.css`, `blocks.css`, `site-anim.css` (бандл `common.css`), `hero.css`, `site-mobile.css` (inline после `slot=head`); общие блоки страниц `post-card.css`, `article.css` (через `?raw` на странице и в предпросмотре); `cms-preview.css` (только предпросмотр) |
 | `src/assets/images/` | Картинки страниц для `astro:assets` (atlas, avrora, consalting) |
+| `public/admin/` | Админка Sveltia CMS: `index.html`, `config.yml` (схема коллекции «Новости»), `cms.js` (предпросмотр и `CMS.init()`) |
 | `public/assets/` | Общий JS: `site-anim.js`, `ymaps-lazy.js`, `catalog.js`, `svc-map.js`; `object-card.css`, шрифт иконок |
 | `public/` | Логотип (1x/2x), локальные фото объектов и content JSON, CNAME |
-| `docs/` | Проектные документы (см. «Документация»); `.github/workflows/deploy.yml` — staging |
+| `.github/workflows/` | `deploy-prod.yml` — автодеплой прода; `draft.yml` — сборка и предпросмотр черновиков; `deploy.yml` — прод на Pages вручную; `gitleaks.yml` |
+| `deploy/kamal/role.rb` | Копия патча Kamal из tessa-infra (монтируется в контейнер при деплое) |
+| `docs/` | Проектные документы (см. «Документация»); инструкция редактора — `docs/features/news-cms/EDITORS.md` |
 
 ## Именование
 
@@ -173,27 +187,55 @@ Astro-шаблоны + `astro check`; серверный код — типы и�
 | Клиентские JS-фреймворки (React/Vue/jQuery), islands | Ванильные скрипты `public/assets/*.js` |
 | ClientRouter (View Transitions) | Конфликт с reveal site-anim.js — отложено CR-2026-001 |
 | Tailwind, препроцессоры | Inline-CSS страницы с переменными `:root` / `object-card.css` |
-| Бэкенд, CMS | Статические страницы; данные — content collection |
+| Бэкенд, серверная CMS | Статические страницы; данные — content collection; админка — Sveltia CMS в `public/admin/` (Git-based, без сервера) |
 
 ## Деплой
 
-- **Prod (mm-prom.ru) — Kamal на tessa**: из корня репо
-  `tessa-infra/kamal deploy -c config/deploy.yml` (хост `deploy@193.178.170.179`,
-  образ `cr.selcloud.ru/buro/mm-prom`, kamal-proxy + Let's Encrypt). Сборка —
-  `Dockerfile`: node 24 → `astro build` (prod-режим) → nginx:alpine; раздача —
-  `deploy/nginx.conf` (www → apex, кэш `/_astro`, 404.html, robots).
-- **GitHub Pages — резерв**: workflow `.github/workflows/deploy.yml` остаётся
-  (push в `main`), но домен обслуживает tessa; прод от Pages не зависит.
-  `CNAME` в корне и `public/` — `mm-prom.ru`.
+- **Prod (mm-prom.ru) — автодеплой на tessa из GitHub Actions**:
+  `.github/workflows/deploy-prod.yml` (push в `main` и ручной запуск) собирает
+  образ и деплоит Kamal v2.12.0 с патчем `deploy/kamal/role.rb` (копия
+  `tessa-infra/patches/role.rb`, источник истины — tessa-infra). Хост
+  `deploy@193.178.170.179`, образ `cr.selcloud.ru/buro/mm-prom`, kamal-proxy +
+  Let's Encrypt. Секреты — `KAMAL_REGISTRY_USER`, `KAMAL_REGISTRY_PASSWORD`,
+  `KAMAL_SSH_PRIVATE_KEY`. Сборка — `Dockerfile`: node 24 → `astro build`
+  (prod-режим) → nginx:alpine; раздача — `deploy/nginx.conf` (www → apex, кэш
+  `/_astro`, admin без кэша, 404.html, robots). Локальный
+  `tessa-infra/kamal deploy -c config/deploy.yml` — только аварийно.
+- **Правило пропуска по путям**: задание «Что изменилось» сравнивает HEAD
+  последнего успешного запуска воркфлоу деплоя в `main` с текущим коммитом.
+  Отличается только `src/content/**` и `src/assets/**` — среда `production`
+  (без подтверждения); иначе — `production-reviewed` (Required reviewers =
+  владелец). Успешных запусков нет или база недоступна — нужно подтверждение.
+  Кнопка Run workflow — ручной запуск с `main` без подтверждения (с другой
+  ветки — красный шаг). Очередь одна: ждущий подтверждения запуск удерживает
+  группу concurrency, остальные запуски (включая новости) стоят до ответа
+  владельца. Ждущий подтверждения запуск живёт до 30 дней; история запусков
+  хранится 90 дней.
+- **Откат**: плохой код — `git revert` в `main` и деплой с подтверждением;
+  ошибка в новости — исправление в CMS и повторная публикация; локальный
+  `kamal rollback` — только аварийно (после него обязательно `git revert`,
+  иначе следующая новость вернёт плохой код). Полный порядок — SPEC
+  `docs/features/news-cms/SPEC.md`, «Откат и переезд».
+- **GitHub Pages — хост предпросмотра `preview.mm-prom.ru`**: workflow
+  `.github/workflows/draft.yml` запускается на `pull_request`, собирает сайт в
+  staging-режиме и публикует на сайт Pages (один на все PR, последняя сборка
+  выигрывает). Задание «Сборка сайта» — обязательная проверка ветки `main`
+  (новость, ломающая сборку, не сливается), авто-слияние включено. CMS
+  показывает у черновика кнопку «Открыть предпросмотр» и состояние сборки.
+  Сайт Pages больше не автоматический резерв прода: `.github/workflows/deploy.yml`
+  — только ручной запуск (`workflow_dispatch`), нужен для переезда по обмену
+  доменами. При публикации через Actions файл `CNAME` игнорируется — домен
+  задаётся в настройках Pages; `CNAME` в корне и `public/` — `mm-prom.ru`.
 - **Uptime**: GlitchTip (`errors.burofrolova.ru`, org `buro`, проект `mm-prom`),
   монитор `https://mm-prom.ru/` (60 с, порог 3); конфиг —
   `tessa-infra/apps/glitchtip/monitors-seed.sh`, алерт «Падение приложений
   (uptime)» → Telegram.
 - **DNS (reg.ru)**: apex `mm-prom.ru` — A на `193.178.170.179`; `www` — CNAME
   на `mm-prom.ru` (kamal-proxy выпускает сертификаты на оба имени).
-- **Staging**: staging-режим остаётся для локальных проверок
-  (`MMPROM_ENV=staging`, noindex, без Метрики, robots без Sitemap); отдельного
-  публичного staging-домена нет.
+- **Staging**: отдельного публичного staging-домена нет; staging-режим
+  (`MMPROM_ENV=staging`, `ASTRO_SITE=https://preview.mm-prom.ru`) используется
+  для сборки предпросмотра черновиков на GitHub Pages: noindex, без Метрики,
+  robots без Sitemap. Локально — по тем же переменным.
 - **Beget — легаси**: стенд `mm-prom-astro` и `deploy/beget/sync.py` после
   переезда не используются; реквизиты остаются в `deploy/beget/secrets.env`
   (chmod 600, в git не коммитить).
@@ -211,6 +253,7 @@ Astro-шаблоны + `astro check`; серверный код — типы и�
 | Навык | Когда | Тип |
 |-------|-------|-----|
 | `context-engineering` | AGENTS.md/навыки/команды/структура контекста | Глобальный |
+| `sveltia-cms` | Настройка и правка `public/admin/` (config.yml, cms.js, предпросмотр) | Глобальный |
 | `webapp-testing` | Проверка страниц по `astro preview` (снимки, скриншоты, консоль) | Глобальный |
 | `skill-rfc` | Сбор RFC в конце code/audit/fix/write-integration-tests | Глобальный |
 
@@ -223,4 +266,5 @@ Astro-шаблоны + `astro check`; серверный код — типы и�
 | Карта спринтов | Что в каком спринте, статус | `docs/SPRINTS.md` |
 | Регресс-сценарий сайта | Сквозной smoke перед приёмкой спринта | `docs/REGRESSION.md` |
 | Фичи страниц | SPEC/ACCEPTANCE переработок страниц | `docs/features/<slug>/` |
+| Админка новостей | Спецификация, приёмка и инструкция редактора | `docs/features/news-cms/{SPEC,ACCEPTANCE,EDITORS}.md` |
 | Change-requests | CR владельца на правки (канон URL — в CR-2026-001) | `docs/change-requests/` |
