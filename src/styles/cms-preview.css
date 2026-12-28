@@ -1,0 +1,30 @@
+/* ═══ Стили только для фрейма предпросмотра Sveltia CMS (/admin/preview.css):
+   панель переключателя, колонка карточки ленты, заглушка обложки и
+   подсветка элементов с data-key-path. На сайте не подключается. ═══ */
+
+/* ── Панель переключателя: липнет к верху фрейма предпросмотра ────────── */
+.cms-preview__bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.cms-preview__toggle{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+.cms-preview__toggle button{min-height:34px;padding:5px 14px;border:0;border-radius:999px;background:transparent;color:var(--text-muted);font:inherit;font-size:var(--fs-small);font-weight:700;cursor:pointer;white-space:nowrap}
+.cms-preview__toggle button:hover{color:var(--purple)}
+.cms-preview__toggle button[aria-pressed="true"]{background:var(--purple);color:#fff}
+.cms-preview__hint{margin:0 0 0 auto;font-size:.75rem;color:var(--text-muted)}
+
+/* ── Карточка ленты в колонке шириной как на /blog/ (три колонки сетки) ── */
+.cms-preview__feed{max-width:384px;margin:24px auto;padding:0 16px}
+.cms-preview__feed .post-card__body h3 a::after{content:none}
+.cms-preview__feed .post-card{box-shadow:0 8px 24px rgba(14,0,40,.06)}
+
+/* ── Заглушка обложки, пока файл не загружен ──────────────────────────── */
+.cms-preview__placeholder{display:flex;align-items:center;justify-content:center;min-height:180px;padding:16px;background:var(--surface);color:var(--text-muted);font-size:var(--fs-small);text-align:center}
+.cms-preview__placeholder--cover{aspect-ratio:16/9}
+.cms-preview__placeholder--card{height:100%}
+
+/* ── Разделитель между карточкой ленты и страницей новости ────────────── */
+.cms-preview__divider{display:flex;align-items:center;gap:12px;max-width:var(--article-col,76ch);margin:8px auto 0;padding:0 16px;color:var(--text-muted);font-size:var(--fs-small)}
+.cms-preview__divider::before,.cms-preview__divider::after{content:"";flex:1 1 auto;height:1px;background:var(--border)}
+
+/* ── Подсветка элемента, связанного с полем (клик фокусирует поле) ─────── */
+[data-key-path]{transition:none}
+[data-key-path]:hover:not(:has([data-key-path]:hover)){background-color:rgba(90,57,148,.08)}
+[data-key-path]:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
