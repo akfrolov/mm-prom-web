@@ -71,7 +71,7 @@ jobs:
           KEY: ${{ secrets.KAMAL_SSH_PRIVATE_KEY }}
         run: |
           ssh-agent -a "$RUNNER_TEMP/agent.sock" > /dev/null
-          printf '%s\n' "$KEY" | ssh-add -
+          SSH_AUTH_SOCK="$RUNNER_TEMP/agent.sock" ssh-add - <<< "$KEY"
           echo "SSH_AUTH_SOCK=$RUNNER_TEMP/agent.sock" >> "$GITHUB_ENV"
       - name: Kamal deploy
         run: |
