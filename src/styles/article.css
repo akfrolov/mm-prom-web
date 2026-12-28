@@ -1,0 +1,76 @@
+/* ═══ Страница статьи (/blog/<slug>/): шапка, обложка, тело,
+   первоисточник (по макету docs/mockups/statya_ili_keys.html).
+   Общие блоки (container, b-cta, кнопки, крошки) — base.css/blocks.css.
+   Общий файл: подключается на странице статьи и в предпросмотре CMS. ═══ */
+
+/* ── Шапка статьи: h1, лид, мета (дата, время чтения) ──────────────── */
+:root{--article-col:76ch}
+.b-article-head{padding:clamp(16px,3vw,32px) 0 0}
+.article-head__inner{max-width:var(--article-col);margin-inline:auto}
+.article-head__tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tag{display:inline-flex;align-items:center;min-height:24px;padding:2px 10px;border-radius:999px;background:rgba(90,57,148,.08);color:var(--purple);font-size:var(--fs-small);font-weight:600}
+.tag--cases{background:rgba(201,150,15,.14);color:var(--gold-deep)}
+.tag--news{background:rgba(235,184,30,.18);color:var(--navy)}
+.article-head__inner h1{margin:0 0 12px}
+.article-lead{margin:0 0 20px;font-size:1.0625rem;color:var(--text-muted)}
+.article-meta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px 0;margin:0 0 24px;border-top:1px solid var(--border)}
+.article-meta__item{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-small);color:var(--text-muted)}
+.article-meta__item .material-symbols-outlined{font-size:18px;color:var(--purple)}
+
+/* ── Обложка: ширина текстовой колонки, 16:9 ────────────────────────── */
+.article-cover{max-width:var(--article-col);margin:0 auto clamp(20px,3vw,32px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.article-cover img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+/* Кадрирование обложки из frontmatter: top — для фото с людьми,
+   чтобы не срезать лица сверху. */
+.article-cover--top img{object-position:center top}
+.article-cover--bottom img{object-position:center bottom}
+/* Обложка-скриншот (coverFit: contain): во всю ширину, без кропа —
+   высота по пропорциям изображения, чтобы был виден весь текст.
+   Правило идёт после .article-cover img: специфичность равна. */
+.article-cover--contain img{height:auto;aspect-ratio:auto;object-fit:contain}
+/* Вертикальная обложка (height > width): рамка по изображению, без кропа
+   и растяжения на всю колонку; высота ограничена экраном.
+   Правила идут после --contain и @media, чтобы перекрыть их. */
+.article-cover--vertical{width:fit-content;max-width:100%;margin-inline:auto}
+.article-cover--vertical img{width:auto;height:auto;max-width:100%;max-height:75vh;max-height:min(75svh,680px);aspect-ratio:auto;object-fit:contain}
+
+/* ── Тело статьи: ширина текстовой колонки ───────────────────────────── */
+.b-article{padding:clamp(28px,4vw,48px) 0 clamp(16px,2vw,24px)}
+.article-body{max-width:var(--article-col);margin:0 auto}
+.article-body p{margin:0 0 1.15em}
+.article-body ul{margin:0 0 1.15em;padding-left:20px}
+.article-body li{margin:.35em 0}
+.article-body li::marker{color:var(--purple)}
+.article-body h2{margin:1.6em 0 .5em;font-size:var(--fs-h3)}
+.article-body h2::after{content:"";display:block;width:48px;height:4px;border-radius:2px;background:var(--gold);margin-top:8px}
+.article-body strong{color:var(--navy)}
+
+/* ── Иллюстрации в теле статьи (адаптивные варианты из public) ─────── */
+.article-figure{margin:1.6em 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.article-figure img{display:block;width:100%;height:auto}
+.article-figure figcaption{padding:10px 16px;font-size:var(--fs-small);color:var(--text-muted)}
+.article-figure--portrait{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
+.article-figure--portrait img{width:auto;max-height:min(75vh,640px);max-height:min(75svh,640px);margin-inline:auto}
+
+/* ── Первоисточник (стиль article-note макета) ─────────────────────── */
+.article-note{display:flex;align-items:flex-start;gap:8px;margin:28px 0 0;padding:12px 16px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);font-size:var(--fs-small);color:var(--text-muted)}
+.article-note .material-symbols-outlined{flex:0 0 auto;font-size:18px;line-height:inherit;color:var(--purple)}
+.article-note a{position:relative;display:inline;color:var(--purple);font-weight:700;text-decoration:none}
+/* Зона нажатия 44px — без влияния на высоту строки и положение иконки */
+.article-note a::after{content:"";position:absolute;inset:-11px -4px}
+.article-note a:hover{text-decoration:underline}
+.article-note a .material-symbols-outlined{font-size:16px;vertical-align:-3px;margin-left:2px}
+
+/* ── Полоса каналов: компактная утилитарная, отличная от CTA-баннера ── */
+.b-channels{background:#fff;border-top:1px solid var(--border);padding:clamp(24px,3vw,36px) 0}
+.b-channels__inner{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.b-channels__icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:52px;height:52px;border-radius:14px;background:var(--purple-soft);color:var(--purple)}
+.b-channels__icon .material-symbols-outlined{font-size:26px}
+.b-channels__text{flex:1 1 300px;min-width:0}
+.b-channels__text h2{margin:0 0 4px;font-size:1.125rem;line-height:1.3}
+.b-channels__text p{margin:0;font-size:var(--fs-small);color:var(--text-muted);max-width:60ch}
+.b-channels__actions{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:640px){
+  .b-channels__actions{width:100%}
+  .b-channels__actions .btn{flex:1 1 auto}
+}
