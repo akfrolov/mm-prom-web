@@ -11,7 +11,8 @@
 .cms-preview__hint{margin:0 0 0 auto;font-size:.75rem;color:var(--text-muted)}
 
 /* ── Карточка ленты в колонке шириной как на /blog/ (три колонки сетки) ── */
-.cms-preview__feed{max-width:384px;margin:24px auto;padding:0 16px}
+.cms-preview__feed-section{padding:24px 0}
+.grid.cms-preview__feed{grid-template-columns:1fr;max-width:384px;margin:0 auto;padding:0 16px}
 .cms-preview__feed .post-card__body h3 a::after{content:none}
 .cms-preview__feed .post-card{box-shadow:0 8px 24px rgba(14,0,40,.06)}
 
