@@ -65,7 +65,7 @@
 | # | Проверка | Ожидание |
 |---|----------|----------|
 | D1 | `/blog/` и `/blog/<slug>/` | лента, фильтры, поиск, карточки и страницы статей работают как прежде; `seo` без данных — прежние `title`, `description`, OG |
-| D2 | `config/deploy.yml` | без изменений: health-gate `path: /`, хосты `mm-prom.ru` и `www.mm-prom.ru` |
+| D2 | `config/deploy.yml` | добавлен `ssh: user: deploy` (хосты без префикса — иначе Kamal ходит root'ом); health-gate `path: /`, хосты `mm-prom.ru` и `www.mm-prom.ru` сохранены |
 | D3 | существующие 18 статей | frontmatter и тела не переписаны; `<Image>` и `import` сохранены |
 | D4 | `deploy/nginx.conf` | прежние правила редиректов, кэш `/_astro`, заголовки безопасности сохранены; добавлено только `location ^~ /admin/` |
 
