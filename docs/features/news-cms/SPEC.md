@@ -174,8 +174,10 @@ tessa-infra). Секреты — `KAMAL_REGISTRY_USER`, `KAMAL_REGISTRY_PASSWORD
 (Required reviewers = владелец) — всё остальное. Ждущий подтверждения запуск
 удерживает группу concurrency: остальные запуски, включая новости, стоят до
 подтверждения, отклонения или 30 дней. Кнопка Run workflow — ручной запуск
-текущего `main` без подтверждения. `config/deploy.yml` не меняется:
-health-gate `path: /`, при провале трафик остаётся на старой версии.
+текущего `main` без подтверждения. В `config/deploy.yml` задан SSH-пользователь
+`ssh: user: deploy`, хосты в `servers` — без префикса (Kamal не использует
+`deploy@`, а по умолчанию ходит root'ом); health-gate `path: /`, при провале
+трафик остаётся на старой версии.
 
 Кэш админки в `deploy/nginx.conf`: `location ^~ /admin/` с
 `Cache-Control: no-cache`, чтобы после деплоя редактор сразу видел новую схему
