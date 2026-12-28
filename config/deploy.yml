@@ -9,6 +9,11 @@ registry:
   username: [KAMAL_REGISTRY_USER]
   password: [KAMAL_REGISTRY_PASSWORD]
 
+# Kamal по умолчанию ходит root'ом; пользователь задаётся только здесь —
+# префикс deploy@ в servers Kamal не использует, а сравнение хостов ломает.
+ssh:
+  user: deploy
+
 builder:
   arch: amd64
 
@@ -32,4 +37,4 @@ proxy:
 
 servers:
   web:
-    - deploy@193.178.170.179
+    - 193.178.170.179
