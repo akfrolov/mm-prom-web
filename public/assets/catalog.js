@@ -1,9 +1,10 @@
 /* Логика каталога объектов (CR-2026-001 шаг 6; CR-2026-002 — переходы на
    страницы объектов; правка владельца 2026-10-23: две группы — «Наши объекты»
    (флайеры + PDF) и «Все объекты», единая кликабельная карточка, сброс виден
-   только с активными фильтрами, поиск без чувствительности к «ё»; правка
+   только с активными фильтрами, поиск без чувствительности к «ё»;    правка
    2026-10-23: площадь — диапазон с двумя ползунками и полями ввода;
-   2026-10-27: тип «Склады» и локация «Московская область»).
+   2026-10-27: тип «Склады» и локация «Московская область»;
+   2026-12-29: состояние каталога в URL query).
    Карточки отрендерены на билде (ObjectCard); этот скрипт
    работает по data-атрибутам DOM: фильтры, сортировка, поиск, виды
    список/карта, карта.
@@ -45,6 +46,10 @@ document.addEventListener('DOMContentLoaded', function () {
       /* «ё» в поиске не должна ломать совпадение («заозерная» ↔ «Заозёрная») */
       function normQ(s){
         return String(s).toLowerCase().replace(/ё/g, 'е');
+      }
+
+      function hasOwn(obj, key){
+        return Object.prototype.hasOwnProperty.call(obj, key);
       }
 
       function areaFull(){
@@ -90,6 +95,83 @@ document.addEventListener('DOMContentLoaded', function () {
         apply();
       }
 
+      // ── Состояние в URL query ─────────────────────────────────────────
+      var URL_KEYS = ['deal', 'type', 'area_min', 'area_max', 'loc', 'q', 'sort', 'view'];
+
+      function clampAreaParam(v, dflt){
+        var n = parseInt(v, 10);
+        if (isNaN(n)) return dflt;
+        n = Math.max(0, Math.min(AREA_MAX, Math.round(n / AREA_STEP) * AREA_STEP));
+        return n;
+      }
+
+      function parseUrl(){
+        var params;
+        try { params = new URLSearchParams(location.search); } catch (e) { return; }
+        var deal = params.get('deal');
+        if (deal === 'rent' || deal === 'sale') state.deal = deal;
+        var type = params.get('type');
+        if (type && hasOwn(TYPE_LABEL, type)) state.type = type;
+        var loc = params.get('loc');
+        if (loc && hasOwn(LOC_LABEL, loc)) state.loc = loc;
+        var sort = params.get('sort');
+        if (sort === 'area-desc' || sort === 'area-asc' || sort === 'name') state.sort = sort;
+        if (params.get('view') === 'map') state.view = 'map';
+        var q = params.get('q');
+        if (q) {
+          q = q.trim();
+          search.value = q;
+          state.q = normQ(q);
+        }
+        var aMin = clampAreaParam(params.get('area_min'), 0);
+        var aMax = clampAreaParam(params.get('area_max'), AREA_MAX);
+        if (aMin > aMax) { var tmp = aMin; aMin = aMax; aMax = tmp; }
+        state.areaMin = aMin;
+        state.areaMax = aMax;
+      }
+
+      function syncControls(){
+        document.querySelectorAll('.seg [data-deal]').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.deal === state.deal)); });
+        document.querySelectorAll('.chip-f[data-type]').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.type === state.type)); });
+        document.getElementById('f-loc').value = state.loc;
+        document.getElementById('f-sort').value = state.sort;
+      }
+
+      function writeUrl(){
+        var url;
+        try { url = new URL(location.href); } catch (e) { return; }
+        var sp = url.searchParams;
+        URL_KEYS.forEach(function(k){ sp.delete(k); });
+        if (state.deal !== 'all') sp.set('deal', state.deal);
+        if (state.type !== 'all') sp.set('type', state.type);
+        if (state.areaMin > 0) sp.set('area_min', String(state.areaMin));
+        if (state.areaMax < AREA_MAX) sp.set('area_max', String(state.areaMax));
+        if (state.loc !== 'all') sp.set('loc', state.loc);
+        var qv = search.value.trim();
+        if (qv) sp.set('q', qv);
+        if (state.sort !== 'default') sp.set('sort', state.sort);
+        if (state.view === 'map') sp.set('view', 'map');
+        var next = url.pathname + url.search + url.hash;
+        var cur = location.pathname + location.search + location.hash;
+        if (next === cur) return;
+        try { history.replaceState(null, '', next); } catch (e) {}
+      }
+
+      var urlTimer = null;
+      function scheduleUrl(){
+        clearTimeout(urlTimer);
+        urlTimer = setTimeout(function(){ urlTimer = null; writeUrl(); }, 180);
+      }
+      function flushUrl(){
+        clearTimeout(urlTimer);
+        urlTimer = null;
+        writeUrl();
+      }
+      function commitSearch(){
+        clearTimeout(t);
+        state.q = normQ(search.value.trim());
+      }
+
       function visible(){
         return cards.filter(function(c){
           var deals = (c.dataset.deal || '').split(' ');
@@ -123,6 +205,20 @@ document.addEventListener('DOMContentLoaded', function () {
         return list;
       }
 
+      function addChip(key, text, icon){
+        var b = document.createElement('button');
+        b.className = 'cat-active__chip';
+        b.type = 'button';
+        b.setAttribute('data-clear', key);
+        b.appendChild(document.createTextNode(text));
+        var ic = document.createElement('span');
+        ic.className = 'material-symbols-outlined';
+        ic.setAttribute('aria-hidden', 'true');
+        ic.textContent = icon;
+        b.appendChild(ic);
+        activeBox.appendChild(b);
+      }
+
       function renderActive(){
         var chips = [];
         if (state.deal !== 'all') chips.push(['deal', DEAL_LABEL[state.deal]]);
@@ -132,9 +228,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (state.q) chips.push(['q', '«' + state.q + '»']);
         if (!chips.length) { activeBox.hidden = true; activeBox.innerHTML = ''; return; }
         activeBox.hidden = false;
-        activeBox.innerHTML = '<span class="cat-active__label">Выбрано:</span>' + chips.map(function(c){
-          return '<button class="cat-active__chip" type="button" data-clear="' + c[0] + '">' + c[1] + '<span class="material-symbols-outlined" aria-hidden="true">close</span></button>';
-        }).join('') + '<button class="cat-active__chip" type="button" data-clear="all">Сбросить всё<span class="material-symbols-outlined" aria-hidden="true">restart_alt</span></button>';
+        activeBox.innerHTML = '';
+        var label = document.createElement('span');
+        label.className = 'cat-active__label';
+        label.textContent = 'Выбрано:';
+        activeBox.appendChild(label);
+        chips.forEach(function(c){ addChip(c[0], c[1], 'close'); });
+        addChip('all', 'Сбросить всё', 'restart_alt');
       }
 
       function apply(){
@@ -164,38 +264,46 @@ document.addEventListener('DOMContentLoaded', function () {
       // ── Фильтры ───────────────────────────────────────────────────────
       document.querySelectorAll('.seg [data-deal]').forEach(function(b){
         b.addEventListener('click', function(){
+          commitSearch();
           state.deal = b.dataset.deal;
           document.querySelectorAll('.seg [data-deal]').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
           apply();
+          flushUrl();
         });
       });
       document.querySelectorAll('.chip-f[data-type]').forEach(function(b){
         b.addEventListener('click', function(){
+          commitSearch();
           state.type = b.dataset.type;
           document.querySelectorAll('.chip-f[data-type]').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
           apply();
+          flushUrl();
         });
       });
-      areaMinRange.addEventListener('input', function(){ setAreaRange(+areaMinRange.value, state.areaMax, 'min'); });
-      areaMaxRange.addEventListener('input', function(){ setAreaRange(state.areaMin, +areaMaxRange.value, 'max'); });
-      areaMinInput.addEventListener('change', function(){ setAreaRange(parseInt(areaMinInput.value, 10) || 0, state.areaMax, 'min'); });
-      areaMaxInput.addEventListener('change', function(){ setAreaRange(state.areaMin, parseInt(areaMaxInput.value, 10) || 0, 'max'); });
-      document.getElementById('f-loc').addEventListener('change', function(e){ state.loc = e.target.value; apply(); });
-      document.getElementById('f-sort').addEventListener('change', function(e){ state.sort = e.target.value; apply(); });
+      areaMinRange.addEventListener('input', function(){ commitSearch(); setAreaRange(+areaMinRange.value, state.areaMax, 'min'); scheduleUrl(); });
+      areaMaxRange.addEventListener('input', function(){ commitSearch(); setAreaRange(state.areaMin, +areaMaxRange.value, 'max'); scheduleUrl(); });
+      areaMinRange.addEventListener('change', function(){ commitSearch(); setAreaRange(+areaMinRange.value, state.areaMax, 'min'); flushUrl(); });
+      areaMaxRange.addEventListener('change', function(){ commitSearch(); setAreaRange(state.areaMin, +areaMaxRange.value, 'max'); flushUrl(); });
+      areaMinInput.addEventListener('change', function(){ commitSearch(); setAreaRange(parseInt(areaMinInput.value, 10) || 0, state.areaMax, 'min'); flushUrl(); });
+      areaMaxInput.addEventListener('change', function(){ commitSearch(); setAreaRange(state.areaMin, parseInt(areaMaxInput.value, 10) || 0, 'max'); flushUrl(); });
+      document.getElementById('f-loc').addEventListener('change', function(e){ commitSearch(); state.loc = e.target.value; apply(); flushUrl(); });
+      document.getElementById('f-sort').addEventListener('change', function(e){ commitSearch(); state.sort = e.target.value; apply(); flushUrl(); });
       var search = document.getElementById('f-search');
       var t;
       search.addEventListener('input', function(){
         clearTimeout(t);
-        t = setTimeout(function(){ state.q = normQ(search.value.trim()); apply(); }, 160);
+        t = setTimeout(function(){ commitSearch(); apply(); writeUrl(); }, 160);
       });
 
       function reset(){
         state.deal='all'; state.type='all'; state.areaMin=0; state.areaMax=AREA_MAX; state.loc='all'; state.q=''; state.sort='default';
         search.value=''; document.getElementById('f-loc').value='all'; document.getElementById('f-sort').value='default';
         syncAreaUI();
+        commitSearch();
         document.querySelectorAll('.seg [data-deal]').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.deal==='all')); });
         document.querySelectorAll('.chip-f[data-type]').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.type==='all')); });
         apply();
+        flushUrl();
       }
       document.getElementById('empty-reset').addEventListener('click', reset);
 
@@ -209,7 +317,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (k === 'area') { state.areaMin=0; state.areaMax=AREA_MAX; syncAreaUI(); }
         if (k === 'loc') { state.loc='all'; document.getElementById('f-loc').value='all'; }
         if (k === 'q') { state.q=''; search.value=''; }
+        commitSearch();
         apply();
+        flushUrl();
       }
       /* pointerdown — до blur поля ввода: иначе change перерисовывает чипы
          и клик по «Сбросить всё» теряется; click оставлен для клавиатуры */
@@ -231,8 +341,8 @@ document.addEventListener('DOMContentLoaded', function () {
         mapWrap.hidden = v !== 'map';
         if (v === 'map') { initMap(); apply(); } else { apply(); }
       }
-      btnList.addEventListener('click', function(){ setView('list'); });
-      btnMap.addEventListener('click', function(){ setView('map'); });
+      btnList.addEventListener('click', function(){ commitSearch(); setView('list'); flushUrl(); });
+      btnMap.addEventListener('click', function(){ commitSearch(); setView('map'); flushUrl(); });
 
       // ── Карта ─────────────────────────────────────────────────────────
       var map = null, om = null, mapReady = false, pending = null, requested = false;
@@ -306,7 +416,10 @@ document.addEventListener('DOMContentLoaded', function () {
         else map.setBounds(om.getBounds(), { checkZoomRange: true, zoomMargin: 40 });
       }
 
+      parseUrl();
+      syncControls();
       syncAreaUI();
-      apply();
+      setView(state.view);
+      writeUrl();
     })();
 });
