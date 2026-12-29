@@ -36,17 +36,17 @@
 .cms-serp--closed{cursor:default}
 .cms-serp--closed p{margin:0;color:var(--text-muted);font-size:14px}
 
-/* Карточка ссылки в Telegram по WebPage.scss Telegram Web: пузырь сообщения
-   15 px, внутри тонированная плашка 4 px, текст 15/18 px, сайт синий, фото
-   6 px со скруглением и временем в правом нижнем углу. */
+/* Карточка ссылки в Telegram: пузырь сообщения 15 px, текст 15/18 px на фоне
+   пузыря (без отдельной плашки), сайт синий, фото 6 px со скруглением и
+   временем в правом нижнем углу. */
 .cms-tg{display:flex;justify-content:center;padding:18px 14px;border-radius:16px;background:linear-gradient(160deg,#d7e7f5,#eef3f8);font-family:var(--font)}
 .cms-tg__bubble{position:relative;width:100%;max-width:420px;padding:5px 8px 6px;border-radius:15px 15px 15px 4px;background:#fff;box-shadow:0 1px 2px rgba(16,35,47,.18);font-size:15px;line-height:18px;color:#000}
-.cms-tg__card{overflow:hidden;margin:4px 0 2px;padding-block:3px;border-radius:4px;background:rgba(0,0,0,.12)}
-.cms-tg__text{display:flex;flex-direction:column;align-items:flex-start}
+.cms-tg__card{overflow:hidden;border-radius:4px}
+.cms-tg__text{display:flex;flex-direction:column;align-items:flex-start;padding-bottom:2px}
 .cms-tg__site{margin-bottom:2px;font-size:15px;font-weight:600;line-height:18px;color:#3390ec;overflow-wrap:anywhere}
 .cms-tg__title{margin-bottom:2px;font-size:15px;font-weight:600;line-height:18px;color:#000;overflow-wrap:anywhere}
-.cms-tg__desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-bottom:2px;overflow:hidden;font-size:15px;line-height:1.25;color:#000;overflow-wrap:anywhere}
-.cms-tg__media{position:relative;margin:4px 0 3px;border-radius:6px;overflow:hidden;background:#e9eef3}
+.cms-tg__desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.25;color:#000;overflow-wrap:anywhere}
+.cms-tg__media{position:relative;margin-top:4px;border-radius:6px;overflow:hidden;background:#e9eef3}
 .cms-tg__media img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}
 .cms-tg__media .cms-preview__placeholder{min-height:120px}
 .cms-tg__time{position:absolute;right:4px;bottom:4px;height:18px;padding:0 5px 0 6px;border-radius:10px;background:rgba(0,0,0,.2);color:#fff;font-size:12px;line-height:18px}
