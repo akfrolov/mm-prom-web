@@ -86,9 +86,10 @@
 максимум 1920×1920, SVG-оптимизация, имена латиницей, лимит 25 МБ.
 
 Поля сгруппированы в три вкладки (`field_groups`, только Sveltia CMS):
-«Страница» (`title`, `lead`, `cover`, `coverAlt`, `coverPosition`, `coverFit`,
-`source`, `body`), «Карточка» (`category` — relation на «Рубрики», `date`,
-`cardTitle`, `cardImage`) и «SEO» (виджет `seo` из `fieldsets.seo`).
+«Страница» (`title`, `lead`, `category` — relation на «Рубрики», `date`,
+`cover`, `coverAlt`, `coverPosition`, `coverFit`, `source`, `body`),
+«Карточка» (`cardTitle`, `cardImage` — только переопределения карточки ленты)
+и «SEO» (виджет `seo` из `fieldsets.seo`).
 Название и цвет рубрики в предпросмотре берутся из связанной записи через
 `fieldsMetaData`; неизвестный id даёт фолбэк «Без рубрики» и цвет `purple`.
 Первой открывается «Страница» —

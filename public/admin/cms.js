@@ -305,7 +305,7 @@
                     </div>`
                   : html`<div class="cms-serp">
                       <div class="cms-serp__site">
-                        <img class="cms-serp__favicon" src=${faviconUrl} alt="" width="24" height="24" />
+                        <img class="cms-serp__favicon" src=${faviconUrl} alt="" width="16" height="16" />
                         <div class="cms-serp__site-text">
                           <span class="cms-serp__site-name">ММ ПРОМ</span>
                           <span class="cms-serp__url" data-key-path="seo.canonical" tabindex="0"
