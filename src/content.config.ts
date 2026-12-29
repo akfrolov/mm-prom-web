@@ -254,6 +254,10 @@ const articles = defineCollection({
       source: z.object({ label: z.string(), url: z.string() }).optional(),
       cover: image(),
       coverAlt: z.string().optional(),
+      // Переопределения карточки в ленте /blog/ (Sveltia, вкладка «Карточка»):
+      // пусто — карточка берёт заголовок title и обложку cover страницы.
+      cardTitle: z.string().optional(),
+      cardImage: image().optional(),
       // Кадрирование обложки: «top» для фото с людьми и скриншотов публикаций,
       // чтобы кроп не срезал лица и заголовок сверху; по умолчанию — по центру.
       coverPosition: z.enum(['top', 'center', 'bottom']).optional(),

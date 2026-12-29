@@ -19,6 +19,8 @@ const articles = (await getCollection('articles'))
     category: entry.data.category,
     categoryLabel: articleCategoryLabel(entry.data.category),
     cover: entry.data.cover as ImageMetadata,
+    cardTitle: entry.data.cardTitle,
+    cardImage: entry.data.cardImage as ImageMetadata | undefined,
     coverAlt: entry.data.coverAlt,
     coverPosition: entry.data.coverPosition,
     minutes: readingMinutes(entry.body),
@@ -82,7 +84,7 @@ const categories = ARTICLE_CATEGORIES.filter((category) => category.tab);
           <article class="post-card reveal" data-category={article.category}>
             <div class:list={["post-card__media", article.coverPosition && `post-card__media--${article.coverPosition}`]}>
               <Image
-                src={article.cover}
+                src={article.cardImage || article.cover}
                 widths={[400, 640, 960]}
                 sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
                 alt={article.coverAlt || `Обложка: ${article.title}`}
@@ -96,7 +98,7 @@ const categories = ARTICLE_CATEGORIES.filter((category) => category.tab);
                 )}
                 <span class="post-card__read">{article.minutes} мин чтения</span>
               </div>
-              <h3><a href={`/blog/${article.id}/`}>{article.title}</a></h3>
+              <h3><a href={`/blog/${article.id}/`}>{article.cardTitle || article.title}</a></h3>
               <p class="post-card__excerpt">{article.lead}</p>
               <span class="post-card__more" aria-hidden="true">
                 Читать далее

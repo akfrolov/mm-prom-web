@@ -22,7 +22,9 @@
 | 3 | временная статья с `seo` и датой без кавычек | сборка, `dist/blog/<slug>/index.html` | `title`, `description`, `link rel=canonical`, `meta robots`, `og:image` из `seo`; с пустым `seo` — фолбэк как сейчас; сборка проходит |
 | 4 | `dist/admin/preview.css` | `grep` | есть `@font-face` с `unicode-range` для Manrope и Inter, `.post-card{`, `.article-body`, переменные `--font-manrope`, `--font-inter` |
 | 5 | `/admin/index.html` через `astro preview` | Playwright | открывается, на экране входа нет ошибок конфигурации |
-| 6 | предпросмотр с `test-repo` | Playwright: перехват `/admin/config.yml`, замена `name: github` на `name: test-repo`; создать запись, заполнить поля | во фрейме предпросмотра есть `.post-card` и `.article-body`, `document.fonts.check('16px Manrope')` и `…('16px Inter')` — `true`; клик по заголовку фокусирует поле; скриншот |
+| 6 | предпросмотр с `test-repo` | Playwright: перехват `/admin/config.yml`, замена `name: github` на `name: test-repo`; создать запись, заполнить поля | во фрейме предпросмотра есть `.post-card` и `.article-body`, `document.fonts.check('16px Manrope')` и `…('16px Inter')` — `true`; клик по заголовку страницы фокусирует `title`, по заголовку карточки — `cardTitle`, по картинке карточки — `cardImage`; скриншот |
+| 6а | вкладки и SEO-предпросмотр | `/admin/` с `test-repo`, карточка новости | ровно три вкладки в порядке «Страница → Карточка → SEO»; на вкладке «SEO» виден предпросмотр результата поиска и фолбэки `title`/`lead`; ошибок конфигурации нет |
+| 6б | переопределения карточки | статья с `cardTitle` и `cardImage`; сборка | в ленте `/blog/` карточка показывает `cardTitle` и `cardImage`, страница `/blog/<slug>/` и `<head>` — `title`, `lead`, `cover`, `seo`; статья без новых полей показывает `title` и `cover`; `npx astro check` и `npm run build` зелёные |
 | 7 | gitleaks и `git status` перед коммитами | команды | секретов в репо нет |
 
 Если автоматизация интерфейса Sveltia не получится — ручная проверка владельцем
@@ -36,7 +38,7 @@
 |---|----------|----------|
 | B1 | вложенный `image()` в `seo` | сборка с заполненным `seo.ogImage` проходит (запасной путь — `import.meta.glob` по `src/assets/articles`) |
 | B2 | `publish_mode: preview` | принимается: экран входа без ошибок, у записи две кнопки — «Сохранить черновик» и «Опубликовать» |
-| B3 | сохранение картинок | `cover` и `seo.ogImage` пишутся в `src/assets/articles/` с путём `../../assets/articles/<файл>.webp`; имена файлов латиницей |
+| B3 | сохранение картинок | `cover`, `cardImage` и `seo.ogImage` пишутся в `src/assets/articles/` с путём `../../assets/articles/<файл>.webp`; имена файлов латиницей |
 | B4 | слаг | русский заголовок даёт латинский слаг; одинаковые заголовки — слаг с суффиксом `-1` |
 | B5 | дата | из пикера сохраняется тем же днём |
 | B6 | `coverPosition` и `coverFit` | пишутся значением из enum схемы; пункт «По центру» возвращает кадр по умолчанию |
