@@ -5,6 +5,52 @@
 
   var html = window.html;
   var useState = window.CMS.React.useState;
+  var useEffect = window.CMS.React.useEffect;
+  var adminDocument = document;
+
+  // Активная вкладка редактора (field_groups): Sveltia выводит её в
+  // [role=tab][aria-selected=true] с id вида field-group-tab-…-<group>.
+  // Кастомный шаблон предпросмотра получает запись целиком и вкладку не знает,
+  // поэтому следим за DOM админки и показываем превью выбранной вкладки.
+  function getActiveFieldGroup() {
+    var tab = adminDocument.querySelector('[id^="field-group-tab"][aria-selected="true"]');
+    if (!tab) return 'page';
+    var id = tab.id || '';
+    if (/-card$/.test(id)) return 'card';
+    if (/-seo$/.test(id)) return 'seo';
+    if (/-page$/.test(id)) return 'page';
+    var label = (tab.getAttribute('data-label') || tab.textContent || '').trim().toLowerCase();
+    if (label.indexOf('карточк') !== -1) return 'card';
+    if (label.indexOf('seo') !== -1) return 'seo';
+    return 'page';
+  }
+
+  function useActiveFieldGroup() {
+    var state = useState(getActiveFieldGroup);
+    var group = state[0];
+    var setGroup = state[1];
+    useEffect(function () {
+      var update = function () {
+        setGroup(getActiveFieldGroup());
+      };
+      var observer = new MutationObserver(update);
+      observer.observe(adminDocument.documentElement, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['aria-selected'],
+      });
+      var onClick = function () {
+        setTimeout(update, 0);
+      };
+      adminDocument.addEventListener('click', onClick, true);
+      update();
+      return function () {
+        observer.disconnect();
+        adminDocument.removeEventListener('click', onClick, true);
+      };
+    }, []);
+    return group;
+  }
 
   // Источник: src/lib/articles.ts — синхронизировать при изменении.
   var CATEGORY_LABELS = {
@@ -71,9 +117,7 @@
       return entry.getIn(['data', key]);
     };
 
-    var state = useState('both');
-    var view = state[0];
-    var setView = state[1];
+    var group = useActiveFieldGroup();
     var verticalState = useState(false);
     var coverVertical = verticalState[0];
     var setCoverVertical = verticalState[1];
@@ -98,6 +142,29 @@
     var minutes = readingMinutes(body);
     var bodyHtml = renderBody(body, getAsset);
 
+    var seo = entry.getIn(['data', 'seo']);
+    var seoValue = function (key) {
+      if (!seo) return undefined;
+      if (typeof seo.get === 'function') return seo.get(key);
+      if (typeof seo === 'object') return seo[key];
+      return undefined;
+    };
+    var seoTitle = seoValue('metaTitle') || '';
+    var seoDescription = seoValue('metaDescription') || '';
+    var seoCanonical = seoValue('canonical') || '';
+    var seoNoindex = Boolean(seoValue('noindex'));
+    var seoOgImageValue = seoValue('ogImage');
+    var seoOgAsset = seoOgImageValue ? getAsset(seoOgImageValue) : null;
+    var ogImageUrl = seoOgAsset && seoOgAsset.url ? seoOgAsset.url : coverUrl;
+    // Как в src/pages/blog/[slug].astro: metaTitle без суффикса, фолбэк с ним.
+    var pageTitle = seoTitle || (title ? title + ' — публикации ГК «ММ ПРОМ»' : '');
+    var metaDescription = seoDescription || lead;
+    var slug = entry.get('slug') || '';
+    var canonicalUrl = seoCanonical || 'https://mm-prom.ru/blog/' + (slug ? slug + '/' : '');
+    var displayUrl = canonicalUrl.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+    var viewLabel =
+      group === 'card' ? 'Карточка в ленте' : group === 'seo' ? 'SEO и соцсети' : 'Страница новости';
+
     var coverClasses = [
       'article-cover',
       coverPosition && 'article-cover--' + coverPosition,
@@ -120,32 +187,13 @@
 
     var bar = html`
       <div class="cms-preview__bar">
-        <div class="cms-preview__toggle" role="group" aria-label="Состав предпросмотра">
-          <button
-            type="button"
-            aria-pressed=${view === 'both' ? 'true' : 'false'}
-            onClick=${function () {
-              setView('both');
-            }}
-          >
-            Карточка и страница
-          </button>
-          <button
-            type="button"
-            aria-pressed=${view === 'article' ? 'true' : 'false'}
-            onClick=${function () {
-              setView('article');
-            }}
-          >
-            Только страница
-          </button>
-        </div>
+        <span class="cms-preview__view">${viewLabel}</span>
         <p class="cms-preview__hint">Клик по элементу фокусирует поле</p>
       </div>
     `;
 
     var feed =
-      view === 'both'
+      group === 'card'
         ? html`
             <section class="section section--tint cms-preview__feed-section">
               <div class="container">
@@ -191,7 +239,6 @@
                 </div>
               </div>
             </section>
-            <div class="cms-preview__divider" aria-hidden="true">Страница новости</div>
           `
         : null;
 
@@ -240,8 +287,73 @@
       </section>
     `;
 
+    var pagePreview =
+      group === 'page' ? html`${articleHead}${articleBody}` : null;
+
+    var seoPreview =
+      group === 'seo'
+        ? html`
+            <section class="cms-seo">
+              <div class="cms-seo__section">
+                <h2 class="cms-seo__heading">Яндекс</h2>
+                ${seoNoindex
+                  ? html`<div class="cms-serp cms-serp--closed">
+                      <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+                      <p>Страница закрыта от поисковиков: в выдаче не появится.</p>
+                    </div>`
+                  : html`<div class="cms-serp">
+                      <div class="cms-serp__site">
+                        <span class="cms-serp__favicon" aria-hidden="true">М</span>
+                        <div class="cms-serp__site-text">
+                          <span class="cms-serp__site-name">ММ ПРОМ</span>
+                          <span class="cms-serp__url" data-key-path="seo.canonical" tabindex="0"
+                            >${displayUrl}</span
+                          >
+                        </div>
+                      </div>
+                      <a
+                        class="cms-serp__title"
+                        data-key-path="seo.metaTitle"
+                        tabindex="0"
+                        >${pageTitle}</a
+                      >
+                      <p class="cms-serp__desc" data-key-path="seo.metaDescription" tabindex="0">
+                        ${metaDescription}
+                      </p>
+                    </div>`}
+              </div>
+              <div class="cms-seo__section">
+                <h2 class="cms-seo__heading">Telegram и соцсети</h2>
+                <div class="cms-tg">
+                  <div class="cms-tg__bubble">
+                    <div class="cms-tg__card">
+                      <div class="cms-tg__text">
+                        <span class="cms-tg__site">ГК «ММ ПРОМ»</span>
+                        <span class="cms-tg__title" data-key-path="seo.metaTitle"
+                          >${pageTitle}</span
+                        >
+                        <span class="cms-tg__desc" data-key-path="seo.metaDescription"
+                          >${metaDescription}</span
+                        >
+                      </div>
+                      <div class="cms-tg__media" data-key-path="seo.ogImage">
+                        ${ogImageUrl
+                          ? html`<img src=${ogImageUrl} alt=${coverAlt} />`
+                          : html`<div class="cms-preview__placeholder cms-preview__placeholder--card">
+                              Картинка не загружена
+                            </div>`}
+                      </div>
+                    </div>
+                    <span class="cms-tg__time">12:00</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          `
+        : null;
+
     return html`<div class="cms-preview">
-      ${bar} ${feed} ${articleHead} ${articleBody}
+      ${bar} ${feed} ${pagePreview} ${seoPreview}
     </div>`;
   }
 

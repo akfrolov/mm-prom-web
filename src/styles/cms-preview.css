@@ -1,13 +1,10 @@
 /* ═══ Стили только для фрейма предпросмотра Sveltia CMS (/admin/preview.css):
-   панель переключателя, колонка карточки ленты, заглушка обложки и
-   подсветка элементов с data-key-path. На сайте не подключается. ═══ */
+   строка вкладки, карточка ленты, заглушка обложки, SEO-превью (Яндекс и
+   Telegram) и подсветка элементов с data-key-path. На сайте не подключается. ═══ */
 
-/* ── Панель переключателя: липнет к верху фрейма предпросмотра ────────── */
+/* ── Строка текущей вкладки: липнет к верху фрейма предпросмотра ───────── */
 .cms-preview__bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
-.cms-preview__toggle{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
-.cms-preview__toggle button{min-height:34px;padding:5px 14px;border:0;border-radius:999px;background:transparent;color:var(--text-muted);font:inherit;font-size:var(--fs-small);font-weight:700;cursor:pointer;white-space:nowrap}
-.cms-preview__toggle button:hover{color:var(--purple)}
-.cms-preview__toggle button[aria-pressed="true"]{background:var(--purple);color:#fff}
+.cms-preview__view{display:inline-flex;align-items:center;min-height:28px;padding:3px 12px;border-radius:999px;background:var(--purple);color:#fff;font-size:var(--fs-small);font-weight:700;white-space:nowrap}
 .cms-preview__hint{margin:0 0 0 auto;font-size:.75rem;color:var(--text-muted)}
 
 /* ── Карточка ленты в колонке шириной как на /blog/ (три колонки сетки) ── */
@@ -21,9 +18,35 @@
 .cms-preview__placeholder--cover{aspect-ratio:16/9}
 .cms-preview__placeholder--card{height:100%}
 
-/* ── Разделитель между карточкой ленты и страницей новости ────────────── */
-.cms-preview__divider{display:flex;align-items:center;gap:12px;max-width:var(--article-col,76ch);margin:8px auto 0;padding:0 16px;color:var(--text-muted);font-size:var(--fs-small)}
-.cms-preview__divider::before,.cms-preview__divider::after{content:"";flex:1 1 auto;height:1px;background:var(--border)}
+/* ── SEO-превью: сниппет Яндекса и карточка ссылки в Telegram ─────────── */
+.cms-seo{display:grid;gap:24px;max-width:760px;margin:0 auto;padding:24px 16px 40px}
+.cms-seo__section{min-width:0}
+.cms-seo__heading{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+
+/* Сниппет Яндекса: карточка с фавиконкой, сайтом, синим заголовком и описанием */
+.cms-serp{padding:16px 18px;border:1px solid rgba(14,0,40,.06);border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(14,0,40,.06),0 8px 24px rgba(14,0,40,.04);font-family:var(--font)}
+.cms-serp__site{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cms-serp__favicon{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--navy));color:#fff;font-size:13px;font-weight:800;line-height:1}
+.cms-serp__site-text{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.cms-serp__site-name{font-size:13px;font-weight:600;color:#222}
+.cms-serp__url{overflow:hidden;font-size:12px;color:#7a7a7a;text-overflow:ellipsis;white-space:nowrap}
+.cms-serp__title{display:block;margin:0 0 4px;font-size:18px;font-weight:600;line-height:1.3;color:#1a3fd6;text-decoration:none;overflow-wrap:anywhere}
+.cms-serp__desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;margin:0;overflow:hidden;font-size:14px;line-height:1.45;color:#333;overflow-wrap:anywhere}
+.cms-serp--closed{cursor:default}
+.cms-serp--closed p{margin:0;color:var(--text-muted);font-size:14px}
+
+/* Карточка ссылки в Telegram: пузырь сообщения, сайт, заголовок, описание, фото */
+.cms-tg{display:flex;justify-content:center;padding:18px 14px;border-radius:16px;background:linear-gradient(160deg,#d7e7f5,#eef3f8);font-family:var(--font)}
+.cms-tg__bubble{position:relative;width:100%;max-width:420px;padding:6px 8px 8px;border-radius:12px 12px 12px 4px;background:#fff;box-shadow:0 1px 2px rgba(16,35,47,.18)}
+.cms-tg__card{overflow:hidden;border-radius:6px}
+.cms-tg__text{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px 8px}
+.cms-tg__site{font-size:14px;font-weight:600;line-height:1.1;color:#3390ec;overflow-wrap:anywhere}
+.cms-tg__title{font-size:14px;font-weight:600;line-height:1.15;color:#000;overflow-wrap:anywhere}
+.cms-tg__desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;line-height:1.25;color:#707579;overflow-wrap:anywhere}
+.cms-tg__media{margin-top:5px;border-radius:6px;overflow:hidden;background:#e9eef3}
+.cms-tg__media img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}
+.cms-tg__media .cms-preview__placeholder{min-height:120px}
+.cms-tg__time{position:absolute;right:14px;bottom:12px;padding:1px 6px;border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font-size:11px;line-height:1.4}
 
 /* ── Подсветка элемента, связанного с полем (клик фокусирует поле) ─────── */
 [data-key-path]{transition:none}
