@@ -7,6 +7,12 @@
   var useState = window.CMS.React.useState;
   var useEffect = window.CMS.React.useEffect;
   var adminDocument = document;
+  // Фавиконка сайта (как <link rel="icon"> в BaseLayout) для сниппета Яндекса.
+  var siteOrigin =
+    window.location.origin && /^https?:/.test(window.location.origin)
+      ? window.location.origin
+      : 'https://mm-prom.ru';
+  var faviconUrl = siteOrigin + '/mm-logo.png';
 
   // Активная вкладка редактора (field_groups): Sveltia выводит её в
   // [role=tab][aria-selected=true] с id вида field-group-tab-…-<group>.
@@ -303,7 +309,7 @@
                     </div>`
                   : html`<div class="cms-serp">
                       <div class="cms-serp__site">
-                        <span class="cms-serp__favicon" aria-hidden="true">М</span>
+                        <img class="cms-serp__favicon" src=${faviconUrl} alt="" width="24" height="24" />
                         <div class="cms-serp__site-text">
                           <span class="cms-serp__site-name">ММ ПРОМ</span>
                           <span class="cms-serp__url" data-key-path="seo.canonical" tabindex="0"
@@ -342,9 +348,9 @@
                           : html`<div class="cms-preview__placeholder cms-preview__placeholder--card">
                               Картинка не загружена
                             </div>`}
+                        <span class="cms-tg__time">12:00</span>
                       </div>
                     </div>
-                    <span class="cms-tg__time">12:00</span>
                   </div>
                 </div>
               </div>
