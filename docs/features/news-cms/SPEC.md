@@ -130,12 +130,27 @@ pathname.
 
 Шаблон `CMS.registerPreviewTemplate('articles', ArticlePreview)` и стили
 `CMS.registerPreviewStyle('/admin/preview.css', { collection: 'articles' })`.
-Сверху карточка ленты `.post-card` (с переопределениями `cardTitle || title`,
-`cardImage || cover`), ниже разделитель и страница новости (шапка
-`.b-article-head`, обложка из `cover`, тело `.article-body`). Переключатель
-«Карточка и страница / Только страница». Разметка на классах сайта; CSS берётся
-из `src/styles/base.css`, `blocks.css`, `post-card.css`, `article.css` и
-`cms-preview.css` — при редизайне правится одно место.
+Предпросмотр следует активной вкладке редактора: шаблон получает запись целиком
+и вкладку не знает, поэтому `cms.js` следит за `[id^="field-group-tab"][aria-selected="true"]`
+в DOM админки (`MutationObserver` + клик) и показывает:
+
+- «Страница» — страницу новости: шапка `.b-article-head`, обложка из `cover`,
+  тело `.article-body`;
+- «Карточка» — карточку ленты `.post-card` с переопределениями
+  `cardTitle || title`, `cardImage || cover`, рубрикой и датой;
+- «SEO» — сниппет Яндекса (фавиконка, сайт и адрес, синий заголовок, описание;
+  при `noindex` — пометка «закрыта от поисковиков») и карточку ссылки в
+  Telegram (пузырь сообщения, `og:site_name`, заголовок, описание, картинка
+  `seo.ogImage || cover`). Заголовок и описание — с теми же фолбэками, что в
+  `<head>`: `metaTitle || "<title> — публикации ГК «ММ ПРОМ»"`,
+  `metaDescription || lead`; адрес — `seo.canonical` или
+  `https://mm-prom.ru/blog/<slug>/`.
+
+Строка сверху показывает, какая вкладка открыта. Разметка на классах сайта; CSS
+берётся из `src/styles/base.css`, `blocks.css`, `post-card.css`, `article.css` и
+`cms-preview.css` (в том числе стили сниппета Яндекса и карточки Telegram, по
+мотивам выдачи Яндекса и WebPage.scss Telegram Web) — при редизайне правится
+одно место.
 
 Эндпоинт `/admin/preview.css` (`src/pages/admin/preview.css.ts`) отдаёт
 `text/css`: CSS шрифтов из `virtual:astro:assets/fonts/internal`
@@ -147,7 +162,8 @@ pathname.
 подмены, потому что DOMPurify не пропускает `blob:`-адреса несохранённых
 файлов. `data-key-path` на карточке — `cardImage`, `category`, `date`,
 `cardTitle`, `lead`; на странице — `category`, `title`, `lead`, `date`,
-`cover`, `body`: клик по элементу фокусирует поле на его вкладке. Подписи рубрик, названия месяцев и
+`cover`, `body`; в SEO-превью — `seo.metaTitle`, `seo.metaDescription`,
+`seo.canonical`, `seo.ogImage`: клик по элементу фокусирует поле на его вкладке. Подписи рубрик, названия месяцев и
 формула времени чтения дублируются в `cms.js` с комментарием о синхронизации с
 `src/lib/articles.ts`.
 
