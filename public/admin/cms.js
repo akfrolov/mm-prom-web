@@ -79,6 +79,7 @@
     var setCoverVertical = verticalState[1];
 
     var title = data('title') || '';
+    var cardTitle = data('cardTitle') || '';
     var lead = data('lead') || '';
     var date = normalizeDate(data('date'));
     var category = data('category');
@@ -90,6 +91,10 @@
     var coverValue = data('cover');
     var coverAsset = coverValue ? getAsset(coverValue) : null;
     var coverUrl = coverAsset && coverAsset.url ? coverAsset.url : '';
+    var cardImageValue = data('cardImage');
+    var cardImageAsset = cardImageValue ? getAsset(cardImageValue) : null;
+    var cardImageUrl =
+      cardImageAsset && cardImageAsset.url ? cardImageAsset.url : coverUrl;
     var minutes = readingMinutes(body);
     var bodyHtml = renderBody(body, getAsset);
 
@@ -146,9 +151,9 @@
               <div class="container">
                 <div class="grid grid--3 cms-preview__feed">
                   <article class="post-card">
-                    <div class=${mediaClasses} data-key-path="cover">
-                      ${coverUrl
-                        ? html`<img src=${coverUrl} alt=${coverAlt} onLoad=${onCoverLoad} />`
+                    <div class=${mediaClasses} data-key-path="cardImage">
+                      ${cardImageUrl
+                        ? html`<img src=${cardImageUrl} alt=${coverAlt} onLoad=${onCoverLoad} />`
                         : html`<div class="cms-preview__placeholder cms-preview__placeholder--card">
                             Обложка не загружена
                           </div>`}
@@ -166,7 +171,7 @@
                         >`}
                         <span class="post-card__read">${minutes} мин чтения</span>
                       </div>
-                      <h3><a data-key-path="title" tabindex="0">${title}</a></h3>
+                      <h3><a data-key-path="cardTitle" tabindex="0">${cardTitle || title}</a></h3>
                       <p class="post-card__excerpt" data-key-path="lead">${lead}</p>
                       <span class="post-card__more" aria-hidden="true">
                         Читать далее

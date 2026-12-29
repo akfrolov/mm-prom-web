@@ -38,9 +38,8 @@ fieldsets:
     - name: seo
       label: SEO и соцсети
       widget: seo
-      collapsed: auto
       fields:
-        - { name: metaTitle, property: title, label: Title для поиска,
+        - { name: metaTitle, property: title, fallback: title, label: Title для поиска,
             hint: 'Заголовок в результатах поиска, 50–60 знаков. Если пусто — заголовок новости; на сайте к нему добавляется «— публикации ГК «ММ ПРОМ».' }
         - { name: metaDescription, property: description, fallback: lead,
             label: Description для поиска,
@@ -65,65 +64,79 @@ collections:
     sortable_fields: [date, title]
     view_groups:
       - { name: by_category, label: По рубрике, field: category }
-    fields:
-      - { name: title, label: Заголовок, widget: string, required: true,
-          hint: 'H1 новости. Из заголовка получается адрес страницы (латиницей); адрес можно поправить в панели слага.' }
-      - name: category
-        label: Рубрика
-        widget: select
-        required: true
-        default: news
-        hint: 'Бейдж на карточке и в шапке новости. У рубрики «Гайды и инструкции» нет отдельной вкладки на сайте.'
-        options:
-          - { label: Новости компании, value: news }
-          - { label: СМИ о нас, value: media }
-          - { label: Кейсы, value: cases }
-          - { label: Рынок, value: analytics }
-          - { label: Гайды и инструкции, value: guides }
-      - { name: date, label: Дата, widget: datetime, type: date, required: false,
-          input_timezone: utc,
-          hint: 'Показывается на карточке и в шапке. Материал без даты стоит в конце ленты.' }
-      - { name: lead, label: Анонс, widget: text, required: true,
-          hint: '1–3 предложения: текст карточки в ленте и вводный абзац под заголовком.' }
-      - { name: cover, label: Обложка, widget: image, required: true, choose_url: false,
-          hint: 'Файл загрузите с компьютера — сохранится как WebP шириной до 1920 px.' }
-      - { name: coverAlt, label: Описание обложки (alt), widget: string, required: false,
-          hint: 'Что на картинке важно для читателя. Если пусто — «Обложка: <заголовок>».' }
-      # В select нет пустого пункта: вернуться к кадру по умолчанию можно только
-      # явным пунктом, поэтому варианты «по умолчанию» выписаны и заданы как default.
-      # Значения center и cover входят в enum схемы; классов --center в CSS нет.
-      - name: coverPosition
-        label: Кадрирование обложки
-        widget: select
-        required: true
-        default: center
-        hint: 'Какую часть кадра показывать в карточке, если пропорции отличаются.'
-        options:
-          - { label: По центру, value: center }
-          - { label: 'Сверху — лица и заголовки публикаций', value: top }
-          - { label: Снизу, value: bottom }
-      - name: coverFit
-        label: Показ обложки на странице
-        widget: select
-        required: true
-        default: cover
-        hint: 'Для скриншотов, где важен весь текст, выберите «Целиком, без обрезки».'
-        options:
-          - { label: Кадр заполняет рамку, value: cover }
-          - { label: 'Целиком, без обрезки', value: contain }
-      - name: source
-        label: Первоисточник
-        widget: object
-        required: false
-        collapsed: true
-        hint: 'Для публикаций в СМИ: ссылка на оригинал под текстом новости.'
+    field_groups:
+      - name: page
+        label: Страница
         fields:
-          - { name: label, label: Название издания, widget: string }
-          - { name: url, label: Ссылка на публикацию, widget: string }
-      # Блок кода выключен (editor_components без code-block), картинка в тексте
-      # остаётся: пишется как ![alt](../../assets/articles/<файл>.webp).
-      - { name: body, label: Текст новости, widget: richtext, modes: [rich_text, raw],
-          buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list],
-          editor_components: [image],
-          hint: 'Картинки вставляйте прямо в текст — они тоже сохранятся как WebP.' }
-      - { include: seo }
+          - { name: title, label: Заголовок, widget: string, required: true,
+              hint: 'H1 новости. Из заголовка получается адрес страницы (латиницей); адрес можно поправить в панели слага.' }
+          - { name: lead, label: Анонс, widget: text, required: true,
+              hint: '1–3 предложения: текст карточки в ленте и вводный абзац под заголовком.' }
+          - { name: cover, label: Обложка, widget: image, required: true, choose_url: false,
+              hint: 'Файл загрузите с компьютера — сохранится как WebP шириной до 1920 px.' }
+          - { name: coverAlt, label: Описание обложки (alt), widget: string, required: false,
+              hint: 'Что на картинке важно для читателя. Если пусто — «Обложка: <заголовок>».' }
+          # В select нет пустого пункта: вернуться к кадру по умолчанию можно только
+          # явным пунктом, поэтому варианты «по умолчанию» выписаны и заданы как default.
+          # Значения center и cover входят в enum схемы; классов --center в CSS нет.
+          - name: coverPosition
+            label: Кадрирование обложки
+            widget: select
+            required: true
+            default: center
+            hint: 'Какую часть кадра показывать в карточке, если пропорции отличаются.'
+            options:
+              - { label: По центру, value: center }
+              - { label: 'Сверху — лица и заголовки публикаций', value: top }
+              - { label: Снизу, value: bottom }
+          - name: coverFit
+            label: Показ обложки на странице
+            widget: select
+            required: true
+            default: cover
+            hint: 'Для скриншотов, где важен весь текст, выберите «Целиком, без обрезки».'
+            options:
+              - { label: Кадр заполняет рамку, value: cover }
+              - { label: 'Целиком, без обрезки', value: contain }
+          - name: source
+            label: Первоисточник
+            widget: object
+            required: false
+            collapsed: true
+            hint: 'Для публикаций в СМИ: ссылка на оригинал под текстом новости.'
+            fields:
+              - { name: label, label: Название издания, widget: string }
+              - { name: url, label: Ссылка на публикацию, widget: string }
+          # Блок кода выключен (editor_components без code-block), картинка в тексте
+          # остаётся: пишется как ![alt](../../assets/articles/<файл>.webp).
+          - { name: body, label: Текст новости, widget: richtext, modes: [rich_text, raw],
+              buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list],
+              editor_components: [image],
+              hint: 'Картинки вставляйте прямо в текст — они тоже сохранятся как WebP.' }
+      - name: card
+        label: Карточка
+        fields:
+          - name: category
+            label: Рубрика
+            widget: select
+            required: true
+            default: news
+            hint: 'Бейдж на карточке и в шапке новости. У рубрики «Гайды и инструкции» нет отдельной вкладки на сайте.'
+            options:
+              - { label: Новости компании, value: news }
+              - { label: СМИ о нас, value: media }
+              - { label: Кейсы, value: cases }
+              - { label: Рынок, value: analytics }
+              - { label: Гайды и инструкции, value: guides }
+          - { name: date, label: Дата, widget: datetime, type: date, required: false,
+              input_timezone: utc,
+              hint: 'Показывается на карточке и в шапке. Материал без даты стоит в конце ленты.' }
+          - { name: cardTitle, label: Заголовок карточки, widget: string, required: false,
+              hint: 'Заголовок на карточке в ленте новостей. Если пусто — заголовок страницы (H1). На странице и в поиске не используется.' }
+          - { name: cardImage, label: Картинка карточки, widget: image, required: false, choose_url: false,
+              media_folder: /src/assets/articles, public_folder: ../../assets/articles,
+              hint: 'Картинка на карточке в ленте новостей. Если пусто — обложка страницы. Alt берётся из «Описание обложки» — если картинка другая, опишите в нём её.' }
+      - name: seo
+        label: SEO
+        fields:
+          - { include: seo }

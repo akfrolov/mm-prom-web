@@ -42,6 +42,8 @@
 | `lead` | `z.string()` | `text`, обязательно | Анонс: текст карточки и вводный абзац |
 | `cover` | `image()` | `image`, обязательно | Обложка; файл в `src/assets/articles/`, путь `../../assets/articles/<файл>` |
 | `coverAlt` | `z.string().optional()` | `string`, необязательно | Alt обложки; пусто — «Обложка: <заголовок>» |
+| `cardTitle` | `z.string().optional()` | `string`, необязательно | Заголовок карточки в ленте `/blog/`; пусто — `title`. На странице и в SEO не используется |
+| `cardImage` | `image().optional()` | `image`, необязательно | Картинка карточки в ленте `/blog/`; пусто — `cover`. Alt берётся из `coverAlt`. На странице и в SEO не используется |
 | `coverPosition` | enum `top, center, bottom`, необязательно | `select`, обязательно, по умолчанию `center` | Кадрирование в карточке; классов `--center` в CSS нет |
 | `coverFit` | enum `cover, contain`, необязательно | `select`, обязательно, по умолчанию `cover` | Показ обложки на странице: кадр заполняет рамку или целиком |
 | `source` | `{ label, url }`, необязательно | `object` со свёрткой | Первоисточник для публикаций в СМИ |
@@ -66,6 +68,16 @@
 `preview_path: /blog/{{slug}}/`, сортировка по дате и заголовку, группировка по
 рубрике. Загруженные картинки обрабатываются на клиенте: WebP, quality 85,
 максимум 1920×1920, SVG-оптимизация, имена латиницей, лимит 25 МБ.
+
+Поля сгруппированы в три вкладки (`field_groups`, только Sveltia CMS):
+«Страница» (`title`, `lead`, `cover`, `coverAlt`, `coverPosition`, `coverFit`,
+`source`, `body`), «Карточка» (`category`, `date`, `cardTitle`, `cardImage`) и
+«SEO» (виджет `seo` из `fieldsets.seo`). Первой открывается «Страница» —
+обязательные поля и текст; имена полей уникальны между вкладками, значения
+сохраняются в порядке групп. Переопределения `cardTitle` и `cardImage` влияют
+только на карточку ленты `/blog/`; если пусто, берутся `title` и `cover`.
+Alt карточки — `coverAlt || "Обложка: <заголовок>"`; если карточка показывает
+другую картинку, её описывают в `coverAlt`.
 
 Бэкенд — GitHub (`akfrolov/mm-prom-web`, ветка `main`), вход только по токену
 (`auth_methods: [token]`), `squash_merges: true`. Токен — fine-grained PAT:
@@ -107,6 +119,10 @@ pathname.
 - `jsonLd`: `imageUrl` и `url` согласованы с OG и canonical;
 - alt обложки: `coverAlt || "Обложка: " + title` (то же в карточке `blog.astro`).
 
+Виджет `seo` в группе «SEO» показывает предпросмотр результата поиска и
+фолбэки: `metaTitle` → `title`, `metaDescription` → `lead`, `ogImage` →
+обложка (`cover`); карточные переопределения не используются.
+
 В фильтр sitemap (`astro.config.mjs`) добавляется `!page.includes('/admin/')` —
 страховка.
 
@@ -114,8 +130,9 @@ pathname.
 
 Шаблон `CMS.registerPreviewTemplate('articles', ArticlePreview)` и стили
 `CMS.registerPreviewStyle('/admin/preview.css', { collection: 'articles' })`.
-Сверху карточка ленты `.post-card`, ниже разделитель и страница новости
-(шапка `.b-article-head`, обложка, тело `.article-body`). Переключатель
+Сверху карточка ленты `.post-card` (с переопределениями `cardTitle || title`,
+`cardImage || cover`), ниже разделитель и страница новости (шапка
+`.b-article-head`, обложка из `cover`, тело `.article-body`). Переключатель
 «Карточка и страница / Только страница». Разметка на классах сайта; CSS берётся
 из `src/styles/base.css`, `blocks.css`, `post-card.css`, `article.css` и
 `cms-preview.css` — при редизайне правится одно место.
@@ -128,8 +145,9 @@ pathname.
 Тело рендерится `DOMPurify.sanitize(marked.parse(body))`, затем в каждом
 `img[src]` путь подменяется на `getAsset(src)?.url`: санитизация идёт до
 подмены, потому что DOMPurify не пропускает `blob:`-адреса несохранённых
-файлов. `data-key-path` на `title`, `lead`, `date`, `category`, `cover`,
-`body` — клик по элементу фокусирует поле. Подписи рубрик, названия месяцев и
+файлов. `data-key-path` на карточке — `cardImage`, `category`, `date`,
+`cardTitle`, `lead`; на странице — `category`, `title`, `lead`, `date`,
+`cover`, `body`: клик по элементу фокусирует поле на его вкладке. Подписи рубрик, названия месяцев и
 формула времени чтения дублируются в `cms.js` с комментарием о синхронизации с
 `src/lib/articles.ts`.
 
