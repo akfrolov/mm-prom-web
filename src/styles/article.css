@@ -9,8 +9,8 @@
 .article-head__inner{max-width:var(--article-col);margin-inline:auto}
 .article-head__tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .tag{display:inline-flex;align-items:center;min-height:24px;padding:2px 10px;border-radius:999px;background:rgba(90,57,148,.08);color:var(--purple);font-size:var(--fs-small);font-weight:600}
-.tag--cases{background:rgba(201,150,15,.14);color:var(--gold-deep)}
-.tag--news{background:rgba(235,184,30,.18);color:var(--navy)}
+.tag--gold{background:rgba(201,150,15,.14);color:var(--gold-deep)}
+.tag--navy{background:rgba(235,184,30,.18);color:var(--navy)}
 .article-head__inner h1{margin:0 0 12px}
 .article-lead{margin:0 0 20px;font-size:1.0625rem;color:var(--text-muted)}
 .article-meta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px 0;margin:0 0 24px;border-top:1px solid var(--border)}

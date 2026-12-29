@@ -53,6 +53,30 @@ fieldsets:
             hint: 'Страница открывается по прямой ссылке, но поисковики её не индексируют.' }
 
 collections:
+  - name: categories
+    label: Рубрики
+    label_singular: Рубрика
+    folder: src/content/categories
+    extension: json
+    sortable_fields: [order, title]
+    fields:
+      - { name: title, label: Название, widget: string, required: true,
+          hint: 'Название на вкладке /blog/ и в бейдже статьи. Адрес рубрики (лат.) задаётся в панели слага.' }
+      - { name: order, label: Порядок вкладки, widget: number, required: true,
+          default: 100, min: 0,
+          hint: 'Меньше — левее. Вкладка появляется на /blog/, только если в рубрике есть хотя бы одна статья.' }
+      - name: color
+        label: Цвет бейджа
+        widget: select
+        required: true
+        default: purple
+        hint: 'Фон бейджа на карточке и плашки в шапке статьи.'
+        options:
+          - { label: Фиолетовый, value: purple }
+          - { label: Золотой, value: gold }
+          - { label: Тёмно-синий, value: navy }
+          - { label: 'Тёмно-синий (насыщенный)', value: navy-3 }
+          - { label: Тёмно-фиолетовый, value: purple-dark }
   - name: articles
     label: Новости
     label_singular: Новость
@@ -118,16 +142,13 @@ collections:
         fields:
           - name: category
             label: Рубрика
-            widget: select
+            widget: relation
+            collection: categories
+            value_field: '{{slug}}'
+            display_fields: [title]
+            search_fields: [title]
             required: true
-            default: news
-            hint: 'Бейдж на карточке и в шапке новости. У рубрики «Гайды и инструкции» нет отдельной вкладки на сайте.'
-            options:
-              - { label: Новости компании, value: news }
-              - { label: СМИ о нас, value: media }
-              - { label: Кейсы, value: cases }
-              - { label: Рынок, value: analytics }
-              - { label: Гайды и инструкции, value: guides }
+            hint: 'Бейдж на карточке и в шапке новости. Рубрики создаются и редактируются в разделе «Рубрики».'
           - { name: date, label: Дата, widget: datetime, type: date, required: false,
               input_timezone: utc,
               hint: 'Показывается на карточке и в шапке. Материал без даты стоит в конце ленты.' }

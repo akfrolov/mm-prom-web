@@ -58,22 +58,10 @@
     return group;
   }
 
-  // Источник: src/lib/articles.ts — синхронизировать при изменении.
-  var CATEGORY_LABELS = {
-    media: 'СМИ о нас',
-    cases: 'Кейсы',
-    analytics: 'Рынок',
-    news: 'Новости компании',
-    guides: 'Гайды и инструкции',
-  };
   var MONTHS = [
     'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
     'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
   ];
-
-  function categoryLabel(id) {
-    return CATEGORY_LABELS[id] || id || 'Новости компании';
-  }
 
   function normalizeDate(raw) {
     if (!raw) return '';
@@ -133,7 +121,15 @@
     var lead = data('lead') || '';
     var date = normalizeDate(data('date'));
     var category = data('category');
-    var categoryText = categoryLabel(category);
+    // Название и цвет рубрики берём из связанной записи коллекции categories
+    // (relation-поле category); так предпросмотр видит и новые рубрики.
+    var categoryMeta = null;
+    if (category && props.fieldsMetaData && typeof props.fieldsMetaData.getIn === 'function') {
+      var rawMeta = props.fieldsMetaData.getIn(['category', 'categories', category]);
+      categoryMeta = rawMeta && typeof rawMeta.toJS === 'function' ? rawMeta.toJS() : rawMeta;
+    }
+    var categoryText = (categoryMeta && categoryMeta.title) || category || 'Без рубрики';
+    var categoryColor = (categoryMeta && categoryMeta.color) || 'purple';
     var body = data('body') || '';
     var coverAlt = data('coverAlt') || 'Обложка: ' + title;
     var coverPosition = data('coverPosition');
@@ -212,7 +208,7 @@
                             Обложка не загружена
                           </div>`}
                       <span
-                        class=${'post-card__badge post-card__badge--' + category}
+                        class=${'post-card__badge post-card__badge--' + categoryColor}
                         data-key-path="category"
                         >${categoryText}</span
                       >
@@ -254,7 +250,7 @@
           <div class="article-head__inner">
             <div class="article-head__tags">
               <span
-                class=${'tag tag--' + category}
+                class=${'tag tag--' + categoryColor}
                 data-key-path="category"
                 >${categoryText}</span
               >

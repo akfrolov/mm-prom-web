@@ -152,12 +152,15 @@ main; untracked туда не попадают); `.kilo/` (планы/stейт) 
 | `src/pages/<slug>.astro` | Разметка и inline-стили/скрипты одной страницы (слоты `head`/`tail`) |
 | `src/components/ObjectCard.astro` | Каноническая карточка объекта (ленты + каталог `showMap`) |
 | `src/content/objects/<id>.json` | Данные 27 объектов (id = имя файла; поля id в JSON нет) |
-| `src/content.config.ts` | zod-схема коллекции objects |
+| `src/content/categories/<id>.json` | Рубрики новостей: `title`, `order`, `color` (id = значение `category` статьи; правятся в CMS) |
+| `src/content/articles/<id>.mdx` | Статьи/новости: frontmatter + MDX; `category` — id рубрики; `seo`, `cardTitle`, `cardImage` |
+| `src/lib/articles.ts` | Рубрики (`getArticleCategories`, `resolveArticleCategory`), формат даты, время чтения |
+| `src/content.config.ts` | zod-схемы коллекций objects, categories, articles |
 | `src/pages/robots.txt.ts` | robots с env-разводкой (Sitemap — только прод) |
 | `src/pages/admin/preview.css.ts` | Эндпоинт `/admin/preview.css`: CSS шрифтов Astro + файлы стилей для фрейма предпросмотра CMS |
 | `src/styles/` | Общий CSS: `base.css`, `blocks.css`, `site-anim.css` (бандл `common.css`), `hero.css`, `site-mobile.css` (inline после `slot=head`); общие блоки страниц `post-card.css`, `article.css` (через `?raw` на странице и в предпросмотре); `cms-preview.css` (только предпросмотр) |
 | `src/assets/images/` | Картинки страниц для `astro:assets` (atlas, avrora, consalting) |
-| `public/admin/` | Админка Sveltia CMS: `index.html`, `config.yml` (схема коллекции «Новости»), `cms.js` (предпросмотр и `CMS.init()`) |
+| `public/admin/` | Админка Sveltia CMS: `index.html`, `config.yml` (коллекции «Новости» и «Рубрики»), `cms.js` (предпросмотр и `CMS.init()`) |
 | `public/assets/` | Общий JS: `site-anim.js`, `ymaps-lazy.js`, `catalog.js`, `svc-map.js`; `object-card.css`, шрифт иконок |
 | `public/` | Логотип (1x/2x), локальные фото объектов и content JSON, CNAME |
 | `.github/workflows/` | `deploy-prod.yml` — автодеплой прода; `draft.yml` — сборка и предпросмотр черновиков; `deploy.yml` — прод на Pages вручную; `gitleaks.yml` |

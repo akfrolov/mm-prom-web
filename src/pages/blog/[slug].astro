@@ -5,7 +5,7 @@ import SiteButton from '../../components/SiteButton.astro';
 import type { ImageMetadata } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
-import { articleCategoryLabel, formatArticleDate, readingMinutes } from '../../lib/articles';
+import { formatArticleDate, getArticleCategories, readingMinutes, resolveArticleCategory } from '../../lib/articles';
 import { blogPostingNode } from '../../lib/schema';
 import articleCss from '../../styles/article.css?raw';
 
@@ -24,10 +24,11 @@ interface Props {
 const { article } = Astro.props;
 const site = Astro.site ?? new URL('https://mm-prom.ru');
 const { Content } = await render(article);
-const { title: articleTitle, lead, date, category, source, coverPosition, coverFit, coverAlt, seo } = article.data;
+const { title: articleTitle, lead, date, source, coverPosition, coverFit, coverAlt, seo } = article.data;
 const cover = article.data.cover as ImageMetadata;
 const coverVertical = cover.height > cover.width;
-const categoryLabel = articleCategoryLabel(category);
+const category = resolveArticleCategory(await getArticleCategories(), article.data.category);
+const categoryLabel = category.title;
 const pageTitle = seo?.metaTitle || `${articleTitle} — публикации ГК «ММ ПРОМ»`;
 const metaDescription = seo?.metaDescription || lead;
 const canonicalUrl = seo?.canonical ? new URL(seo.canonical, site).href : Astro.url.href;
@@ -89,7 +90,7 @@ const ogImageSrc = seo?.ogImage
       <div class="container">
         <div class="article-head__inner">
           <div class="article-head__tags">
-            <span class:list={["tag", `tag--${category}`]}>{categoryLabel}</span>
+            <span class:list={["tag", `tag--${category.color}`]}>{categoryLabel}</span>
           </div>
           <h1>{articleTitle}</h1>
           <p class="article-lead">{lead}</p>

@@ -238,6 +238,20 @@ const objects = defineCollection({
 // у материала без даты в интерфейсе не выводится. Рубрика используется
 // фильтром на /blog/; source необязателен — у новостей компании нет
 // внешнего первоисточника.
+// Рубрики публикаций (CR: редактируемые категории в CMS). id = имя файла =
+// значение поля category в статье. Вкладка на /blog/ показывается, только если
+// в рубрике есть хотя бы одна статья; порядок вкладок задаёт поле order.
+const categoryColors = ['purple', 'gold', 'navy', 'navy-3', 'purple-dark'] as const;
+
+const categories = defineCollection({
+  loader: glob({ base: './src/content/categories', pattern: '**/*.json' }),
+  schema: z.object({
+    title: z.string(),
+    order: z.number().default(100),
+    color: z.enum(categoryColors).default('purple'),
+  }),
+});
+
 const articles = defineCollection({
   loader: glob({ base: './src/content/articles', pattern: '**/*.mdx' }),
   schema: ({ image }) =>
@@ -250,7 +264,8 @@ const articles = defineCollection({
         .union([z.string(), z.date()])
         .transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v))
         .optional(),
-      category: z.enum(['media', 'cases', 'analytics', 'guides', 'news']),
+      // id рубрики из коллекции categories (relation в Sveltia CMS).
+      category: z.string(),
       source: z.object({ label: z.string(), url: z.string() }).optional(),
       cover: image(),
       coverAlt: z.string().optional(),
@@ -280,4 +295,4 @@ const articles = defineCollection({
     }),
 });
 
-export const collections = { objects, articles };
+export const collections = { objects, categories, articles };

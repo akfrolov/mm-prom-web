@@ -153,7 +153,7 @@ as-is (фиксирует п. 24), URL Макса (реш. 7: `max.ru/channel_MM
 |------|-----|------------|
 | `title` | string | Заголовок (титул заметки, без markdown-разметки) |
 | `lead` | string | Короткое резюме для карточки и лида статьи (первый абзац заметки без служебной md-разметки) |
-| `category` | `'media' \| 'cases' \| 'analytics' \| 'guides' \| 'news'` | Рубрика для табов `/blog/`; подписи — `ARTICLE_CATEGORIES` в `src/lib/articles.ts` |
+| `category` | string (id рубрики из `src/content/categories/<id>.json`) | Рубрика для табов `/blog/`; подписи, порядок и цвет — коллекция `categories` (см. `docs/features/news-cms/SPEC.md`) |
 | `date` | string, optional | ISO-дата публикации; отсутствует → в интерфейсе не выводится (п. 28) |
 | `source` | `{ label: string, url: string }`, optional | Первоисточник: издание и абсолютная ссылка (гиперссылка из строки «Подробнее» заметки); у новостей компании отсутствует |
 | `cover` | `image()` | Обложка из `src/assets/articles/` (`.webp`/`.jpg`): Astro Images API (`Image`, `getImage` для OG-JPEG) |

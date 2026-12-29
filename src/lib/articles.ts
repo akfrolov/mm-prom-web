@@ -2,24 +2,44 @@
 // Формат даты и формула времени чтения едины для списка и страницы статьи
 // (SPEC articles, §2.4 п. 4 и §2.5 п. 10).
 
-// Рубрики раздела «Публикации». id совпадает со значением поля category
-// в коллекции articles; порядок — как в макете docs/mockups/blog.html.
-// tab: false — рубрика есть в данных, но не выводится отдельным табом
-// (её материалы видны в «Все материалы»).
-export const ARTICLE_CATEGORIES = [
-  { id: 'all', label: 'Все материалы', tab: true },
-  { id: 'media', label: 'СМИ о нас', tab: true },
-  { id: 'cases', label: 'Кейсы', tab: true },
-  { id: 'analytics', label: 'Рынок', tab: true },
-  { id: 'news', label: 'Новости компании', tab: true },
-  { id: 'guides', label: 'Гайды и инструкции', tab: false },
-] as const;
+import { getCollection } from 'astro:content';
 
-export type ArticleCategory = Exclude<(typeof ARTICLE_CATEGORIES)[number]['id'], 'all'>;
+// Цвета бейджа рубрики: значения совпадают с enum в src/content.config.ts
+// и классами post-card__badge--* / tag--* в CSS.
+export const ARTICLE_CATEGORY_COLORS = ['purple', 'gold', 'navy', 'navy-3', 'purple-dark'] as const;
 
-/** id рубрики → подпись для карточки и страницы статьи. */
-export function articleCategoryLabel(id: ArticleCategory): string {
-  return ARTICLE_CATEGORIES.find((category) => category.id === id)?.label ?? id;
+export type ArticleCategoryColor = (typeof ARTICLE_CATEGORY_COLORS)[number];
+
+export interface ArticleCategory {
+  id: string;
+  title: string;
+  order: number;
+  color: ArticleCategoryColor;
+}
+
+/** Рубрики из коллекции categories, по порядку вкладок. */
+export async function getArticleCategories(): Promise<ArticleCategory[]> {
+  const entries = await getCollection('categories');
+  return entries
+    .map((entry) => ({
+      id: entry.id,
+      title: entry.data.title,
+      order: entry.data.order,
+      color: entry.data.color,
+    }))
+    .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, 'ru'));
+}
+
+/** Рубрика статьи по id; неизвестный id не роняет сборку. */
+export function resolveArticleCategory(categories: ArticleCategory[], id: string): ArticleCategory {
+  return (
+    categories.find((category) => category.id === id) ?? {
+      id,
+      title: id || 'Без рубрики',
+      order: Number.MAX_SAFE_INTEGER,
+      color: 'purple',
+    }
+  );
 }
 
 const MONTHS = [
