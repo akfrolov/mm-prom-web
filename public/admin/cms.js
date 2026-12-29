@@ -348,9 +348,9 @@
                           : html`<div class="cms-preview__placeholder cms-preview__placeholder--card">
                               Картинка не загружена
                             </div>`}
+                        <span class="cms-tg__time">12:00</span>
                       </div>
                     </div>
-                    <span class="cms-tg__time">12:00</span>
                   </div>
                 </div>
               </div>
