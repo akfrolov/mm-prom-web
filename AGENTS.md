@@ -5,15 +5,16 @@
 Сайт ГК «ММ ПРОМ» (промышленная недвижимость): услуги, каталог объектов,
 роли аудиторий, брендбуки объектов. Стек: **Astro 7 (static)** + ванильные
 CSS/JS; данные объектов — content collection; админка новостей — **Sveltia CMS**
-(`public/admin/`, вход по токену GitHub, публикация через PR); Яндекс.Карты JS
+(`public/admin/`, вход по токену GitHub, «Сохранить» сразу создаёт коммит в `main`);
+Яндекс.Карты JS
 API (два ключа); шрифты Inter/Manrope и сабсет Material Symbols — self-host
 (Astro Fonts API). История миграции с чистого HTML:
 `docs/change-requests/CR-2026-001-astro-migration.md`.
 
 Требование «работает по file://» снято решением владельца: разработка через
 `astro dev`/`preview`, деплой — статика из `dist/` (прод — автодеплой на tessa
-из GitHub Actions; предпросмотр черновиков — GitHub Pages `preview.mm-prom.ru`,
-см. «Деплой»).
+из GitHub Actions; GitHub Pages `preview.mm-prom.ru` — необновляемый остаток и
+аварийный резерв, см. «Деплой»).
 
 ## Команды
 
@@ -163,7 +164,7 @@ main; untracked туда не попадают); `.kilo/` (планы/stейт) 
 | `public/admin/` | Админка Sveltia CMS: `index.html`, `config.yml` (коллекции «Новости» и «Рубрики»), `cms.js` (предпросмотр и `CMS.init()`) |
 | `public/assets/` | Общий JS: `site-anim.js`, `ymaps-lazy.js`, `catalog.js`, `svc-map.js`; `object-card.css`, шрифт иконок |
 | `public/` | Логотип (1x/2x), локальные фото объектов и content JSON, CNAME |
-| `.github/workflows/` | `deploy-prod.yml` — автодеплой прода; `draft.yml` — сборка и предпросмотр черновиков; `deploy.yml` — прод на Pages вручную; `gitleaks.yml` |
+| `.github/workflows/` | `deploy-prod.yml` — автодеплой прода (Deployment `production`); `deploy.yml` — прод на Pages вручную; `gitleaks.yml` |
 | `deploy/kamal/role.rb` | Копия патча Kamal из tessa-infra (монтируется в контейнер при деплое) |
 | `docs/` | Проектные документы (см. «Документация»); инструкция редактора — `docs/features/news-cms/EDITORS.md` |
 
@@ -205,26 +206,31 @@ Astro-шаблоны + `astro check`; серверный код — типы и�
   `/_astro`, admin без кэша, 404.html, robots). Локальный
   `tessa-infra/kamal deploy -c config/deploy.yml` — только аварийно.
 - **Подтверждений деплоя нет**: любой push в `main` сразу запускает сборку и
-  деплой на tessa; среда с ревьюерами не используется. Кнопка Run workflow
-  запускает деплой только с `main` (с другой ветки задание пропускается).
-  Очередь одна (`concurrency`), история запусков хранится 90 дней.
+  деплой на tessa; среда с ревьюерами и таймером ожидания не используется.
+  Задание объявляет среду GitHub `production` с URL `https://mm-prom.ru`:
+  по её Deployment CMS Sveltia показывает состояние прода (сборка / обновлён /
+  ошибка). Кнопка Run workflow запускает деплой только с `main` (с другой
+  ветки задание пропускается). Очередь одна (`concurrency`,
+  `cancel-in-progress: false`), история запусков хранится 90 дней.
+  Ориентир от сохранения до прода — около 1,5–2 минут при свободной очереди;
+  несколько сохранений подряд ждут своей очереди. Если сборка или health-gate
+  упали, Deployment получает ошибку, прежний контейнер остаётся активным.
 - **Откат**: плохой код — `git revert` в `main` и push (уезжает автоматически);
-  ошибка в новости — исправление в CMS и повторная публикация; локальный
-  `kamal rollback` — только аварийно (после него обязательно `git revert`,
-  иначе следующая новость вернёт плохой код). Полный порядок — SPEC
-  `docs/features/news-cms/SPEC.md`, «Откат и переезд».
-- **GitHub Pages — хост предпросмотра `preview.mm-prom.ru`**: workflow
-  `.github/workflows/draft.yml` запускается на `pull_request`, собирает сайт в
-  staging-режиме и публикует на сайт Pages (один на все PR, последняя сборка
-  выигрывает). Задание «Сборка сайта» идёт на PR и показывает состояние
-  сборки в CMS; обязательной проверкой ветки `main` не назначено (решение
-  владельца 2026-12-29 — разработчики пушат в `main` напрямую), авто-слияние
-  включено. CMS показывает у черновика кнопку «Открыть предпросмотр» и
-  состояние сборки.
-  Сайт Pages больше не автоматический резерв прода: `.github/workflows/deploy.yml`
-  — только ручной запуск (`workflow_dispatch`), нужен для переезда по обмену
-  доменами. При публикации через Actions файл `CNAME` игнорируется — домен
-  задаётся в настройках Pages; `CNAME` в корне и `public/` — `mm-prom.ru`.
+  ошибка в новости — исправление в CMS и повторное сохранение (или `git revert`
+  контентного коммита); локальный `kamal rollback` — только аварийно (после него
+  обязательно `git revert`, иначе следующая новость вернёт плохой код). Полный
+  порядок — SPEC `docs/features/news-cms/SPEC.md`, «Откат и переезд».
+- **Новости в CMS публикуются напрямую**: `publish_mode: simple`, «Сохранить»
+  сразу создаёт коммит в `main`, без ветки, PR и авто-слияния. Статус
+  «Сохранено» означает только коммит в GitHub; состояние прода CMS берёт из
+  Deployment среды `production` (`preview_context: production` в бэкенде).
+- **GitHub Pages — необновляемый остаток `preview.mm-prom.ru`**: автоматический
+  `.github/workflows/draft.yml` удалён (решение владельца 2026-12-30). Последняя
+  копия предпросмотра с `noindex` остаётся доступной, но не обновляется и из CMS
+  не связана с записями. `.github/workflows/deploy.yml` — только ручной запуск
+  (`workflow_dispatch`), нужен для аварийного переезда по обмену доменами:
+  при публикации через Actions файл `CNAME` игнорируется — домен задаётся в
+  настройках Pages; `CNAME` в корне и `public/` — `mm-prom.ru`.
 - **Uptime**: GlitchTip (`errors.burofrolova.ru`, org `buro`, проект `mm-prom`),
   монитор `https://mm-prom.ru/` (60 с, порог 3); конфиг —
   `tessa-infra/apps/glitchtip/monitors-seed.sh`, алерт «Падение приложений
@@ -232,9 +238,10 @@ Astro-шаблоны + `astro check`; серверный код — типы и�
 - **DNS (reg.ru)**: apex `mm-prom.ru` — A на `193.178.170.179`; `www` — CNAME
   на `mm-prom.ru` (kamal-proxy выпускает сертификаты на оба имени).
 - **Staging**: отдельного публичного staging-домена нет; staging-режим
-  (`MMPROM_ENV=staging`, `ASTRO_SITE=https://preview.mm-prom.ru`) используется
-  для сборки предпросмотра черновиков на GitHub Pages: noindex, без Метрики,
-  robots без Sitemap. Локально — по тем же переменным.
+  (`MMPROM_ENV=staging`, `ASTRO_SITE=https://preview.mm-prom.ru`) остаётся для
+  аварийной сборки Pages и локальной проверки: noindex, без Метрики, robots без
+  Sitemap. Рабочий предпросмотр черновиков больше не ведётся — редактор видит
+  предпросмотр в самой админке.
 - **Beget — легаси**: стенд `mm-prom-astro` и `deploy/beget/sync.py` после
   переезда не используются; реквизиты остаются в `deploy/beget/secrets.env`
   (chmod 600, в git не коммитить).

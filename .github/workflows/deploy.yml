@@ -1,10 +1,9 @@
 # Прод-сборка на GitHub Pages — только вручную, для переезда с tessa по обмену
 # доменами (план news-cms, «Откат и авария», п. 5).
 #
-# Сайт GitHub Pages занят предпросмотром черновиков (preview.mm-prom.ru,
-# .github/workflows/draft.yml), поэтому автоматический запуск по push в main
-# отключён. Прод обслуживает tessa (deploy-prod.yml); GitHub Pages — резерв
-# только на время аварии.
+# Автоматический запуск по push в main отключён: прод обслуживает tessa
+# (deploy-prod.yml). GitHub Pages — резерв только на время аварии; отдельного
+# предпросмотра черновиков больше нет (publish_mode: simple).
 #
 # При публикации через Actions файл CNAME в артефакте игнорируется: домен
 # задаётся в настройках Pages (Settings → Pages → Custom domain). Сайт

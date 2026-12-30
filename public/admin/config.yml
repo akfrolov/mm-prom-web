@@ -5,14 +5,14 @@ backend:
   repo: akfrolov/mm-prom-web
   branch: main
   auth_methods: [token]      # вход только по токену, без OAuth
-  squash_merges: true
+  preview_context: production
 
 site_url: https://mm-prom.ru
 
-# Рабочий процесс предпросмотра: черновик живёт в своей ветке и PR, на сайт попадает
-# после «Опубликовать». Стадий проверки нет — редактор один. Появится проверяющий —
-# заменить на { type: editorial_workflow }, черновики сохранятся.
-publish_mode: preview
+# Прямая публикация: «Сохранить» сразу создаёт коммит в main. Прод обновляется
+# автоматически (deploy-prod.yml), статус прод-деплоя CMS читает из Deployments
+# среды production. Появится проверяющий — заменить на editorial_workflow.
+publish_mode: simple
 
 media_folder: /public/assets/cms    # запас для будущих коллекций
 public_folder: /assets/cms

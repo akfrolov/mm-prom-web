@@ -102,9 +102,13 @@
     проде через `deploy/nginx.conf`, локальный `astro preview` его не отдаёт);
     `/admin/preview.css` — 200 с `text/css` и `@font-face` сайта; `/blog/` и
     `/blog/<slug>/` без изменений (разметка, фильтры, поиск, обложки, OG).
-15. Предпросмотр черновиков (после первого черновика): `https://preview.mm-prom.ru/`
-    — 200 с `noindex`, `robots.txt` без строки Sitemap; `/blog/<слаг>/`
-    открывает последний собранный черновик.
+15. Старый preview и прод-деплой: `https://preview.mm-prom.ru/` — 200 с
+    `noindex`, `robots.txt` без строки Sitemap; остаток не обновляется и из CMS
+    не связан с записями. Изменение в CMS сохраняется одним коммитом в `main`
+    (без ветки и PR); запуск `deploy-prod.yml` создаёт Deployment `production`
+    с URL `https://mm-prom.ru`, CMS показывает состояние прода; при ошибке
+    сборки или health-gate Deployment получает ошибку, прежний контейнер
+    остаётся активным.
 
 ## Прогоны
 
