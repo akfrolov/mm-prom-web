@@ -177,8 +177,8 @@
         "development": {
           "title": "Проектируемые здания",
           "text": "Объекты № 6,7,8 на территории комплекса",
-          "image": "/assets/objects/voyskovitsy/scheme-project.webp",
-          "alt": "Схема проектируемых объектов № 6,7,8 на территории комплекса",
+          "image": "/assets/objects/voyskovitsy/scheme-project.webp?v=2",
+          "alt": "Схема земельных участков под застройку на территории комплекса",
           "items": [
             {
               "name": "Объект 6",
