@@ -1208,7 +1208,7 @@ html.js .reveal{transition-delay:calc(var(--i,0) * 70ms)}
   if (!el) return;
   var started = false;
   var MAX_FIT_ZOOM = 15;
-  var PINS = [{"coords": [59.846744, 30.441623], "title": "Атлас Гаражный — 2 очередь — земля в собственности", "sub": "Гаражный проезд, 1", "main": true}, {"coords": [59.8487, 30.4577], "title": "Метро «Обухово»", "sub": "10 минут пешком"}, {"coords": [59.845301, 30.457701], "title": "5 минут до КАД", "sub": ""}, {"coords": [59.843589, 30.435506], "title": "25 минут до центра", "sub": "Петербург"}];
+  var PINS = [{"coords": [59.846744, 30.441623], "title": "Атлас Гаражный — 2 очередь", "sub": "Гаражный проезд, 1", "main": true}, {"coords": [59.8487, 30.4577], "title": "Метро «Обухово»", "sub": "10 минут пешком"}, {"coords": [59.845301, 30.457701], "title": "5 минут до КАД", "sub": ""}, {"coords": [59.843589, 30.435506], "title": "25 минут до центра", "sub": "Петербург"}];
   function labelLayout(pin){
     var cls = pin.main ? 'ymap-label ymap-label--main' : 'ymap-label';
     var html = '<div class="'+cls+'"><span class="ymap-label__dot"></span><span class="ymap-label__body"><b>'+pin.title+'</b>'+(pin.sub?'<i>'+pin.sub+'</i>':'')+'</span></div>';
